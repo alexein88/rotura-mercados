@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rotura Mercados</title>
+<title>Rotura Mercado CD Pifo</title>
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Aplicación para reportar roturas de bodega. El auxiliar pone su nombre, turno y fecha, busca un SKU por código o descripción, escribe cajas dañadas y unidades buenas; la página calcula las malas, comprueba que cuadre y suma cada fila a una tabla compacta de hasta 100 SKU. El reporte se descarga en Excel o se envía por WhatsApp o correo. Negro opaco con amarillo eléctrico, con tarjetas en relieve. También: control de mermas, averías, daños de inventario.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -13,7 +13,7 @@ h2{font-size:28px}p{margin:0}
 .w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
 header{background:var(--top);border-bottom:3px solid var(--ama);box-shadow:0 0 22px #ffe60059;position:relative;padding-top:10px}
 header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(32px,4.4vw,50px);line-height:.95;text-transform:uppercase}h1{color:var(--ama);text-shadow:0 0 22px #ffe60073}#est{font-size:14px;margin:5px 0 9px}
+h1{font-size:clamp(26px,8.8vw,56px);line-height:1;text-transform:uppercase;white-space:nowrap;color:var(--ama);text-shadow:0 0 22px #ffe60073;display:flex;align-items:center;gap:.25em}h1 span{background:var(--ama);color:#111;text-shadow:none;border-radius:.16em;padding:.06em .22em .1em;box-shadow:0 0 20px #ffe60059}#est{font-size:14px;margin:5px 0 9px}
 nav{display:flex;gap:6px}
 nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:18px;padding:10px 20px;min-height:48px;border-radius:10px 10px 0 0;background:none;border:1px solid transparent;border-bottom:0}
 nav a[aria-current]{background:var(--ama);color:#111}
@@ -22,7 +22,7 @@ main{max-width:1240px;margin:auto;padding:14px max(16px,3vw) 28px;display:grid;g
 #f{display:grid;gap:10px}
 .quien{display:grid;grid-template-columns:minmax(0,2fr) 170px minmax(110px,1fr);gap:10px}
 .fila{display:grid;grid-template-columns:minmax(0,2.4fr) 84px 84px 84px minmax(0,1.5fr) auto auto;gap:8px;align-items:end;background:#1f1f1f;border:1.5px solid var(--ama);border-radius:10px;padding:10px;box-shadow:var(--rel)}
-.nu[readonly]{background:none;border-style:dashed;box-shadow:none}.nu{text-align:center;font-weight:600;font-size:19px!important;color:var(--ama)!important;padding-inline:4px!important}
+#rep .num:not(.ix){text-align:center}.fila label:is([for=cajas],[for=buenas],[for=malas]){text-align:center}.nu[readonly]{background:none;border-style:dashed;box-shadow:none}.nu{text-align:center;font-weight:600;font-size:19px!important;color:var(--ama)!important;padding-inline:4px!important}
 .hoja{max-height:56vh;overflow:auto;border:1px solid #ffe60059;border-radius:10px;background:#181818}
 #rep{border-collapse:separate;border-spacing:0;font-size:15px}
 #rep th,#rep td{padding:4px 8px;border-bottom:1px solid #333}
@@ -79,7 +79,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 #rep{font-size:14px}#rep th,#rep td{padding:4px 5px}#rep .ix,#rep .mt{display:none}#rep small{display:block}#rep td:last-child button{display:block;margin-left:auto}#rep tfoot th{font-size:15px}
 }
 </style></head><body>
-<header><div class="w"><div><h1>Rotura Mercados</h1><p id="est" role="status">Conectando…</p></div>
+<header><div class="w"><div><h1>Rotura Mercado <span>CD Pifo</span></h1><p id="est" role="status">Conectando…</p></div>
 <nav><a href="#registrar">Registrar</a><a href="#reporte">Reporte<b id="cta" hidden></b></a></nav></div></header>
 <main id="v1">
 <form id="f" autocomplete="off" novalidate>
@@ -218,8 +218,18 @@ $('f').addEventListener('keydown',e=>{ // Enter pasa al campo siguiente hasta qu
 $('nums').oninput=e=>{if(!e.target.classList.contains('nu'))return;e.target.value=e.target.value.replace(/\D/g,'');pintar()};
 
 function limpiar(){if(edit){fijada=false;ponTurno('')}sku=edit=null;alDia();for(const i of['q','cajas','buenas','malas','obs'])$(i).value='';pintar()}
-$('lim').onclick=limpiar;
-function aviso(t,fn,bien){clearTimeout(avT);$('av').className=bien?'bien':'';$('avt').textContent=t;undo=fn||null;$('des').hidden=!fn;$('av').hidden=false;avT=setTimeout(()=>$('av').hidden=true,fn?9000:5000)}
+// Con algo escrito limpia la fila; con la fila vacía vacía la tabla para empezar otro reporte
+let vaciando=false;
+$('lim').onclick=async()=>{
+ if(vaciando)return;const l=mios();
+ if(edit)return limpiar();
+ if(['q','cajas','buenas'].some(i=>$(i).value)){limpiar();aviso(l.length?`Fila limpia. Pulsa Limpiar otra vez para quitar ${l.length===1?'el SKU agregado':`los ${l.length} SKU agregados`}.`:'Fila limpia.',null,1);return}
+ if(!l.length)return aviso('No hay nada que limpiar.');
+ vaciando=true;const fuera=[];
+ try{for(const r of l){await quitar(r.id);fuera.push(r)}}catch(x){fallo(x)}finally{vaciando=false}
+ if(fuera.length)aviso(`Tabla limpia: ${fuera.length} SKU quitado${fuera.length===1?'':'s'}.`,async()=>{try{for(const r of fuera)await poner(r)}catch(x){fallo(x)}});
+};
+function aviso(t,fn,bien){clearTimeout(avT);$('av').className=bien?'bien':'';$('avt').textContent=t;undo=fn||null;$('des').hidden=!fn;$('av').hidden=false;avT=setTimeout(()=>$('av').hidden=true,fn?12000:5000)}
 $('des').onclick=async()=>{const u=undo;$('av').hidden=true;if(u)await u()};
 
 // Guardado: en la cuenta (db); si no está disponible, en este equipo
@@ -257,7 +267,7 @@ const unicos=(l,k)=>[...new Set(l.map(r=>r[k]).filter(Boolean))].join(', ')||'si
 function texto(l,corto){
  if(!l.length)return'Aún no hay SKU en este reporte. Agrégalos en Registrar.';
  const mo=[...new Set(l.map(r=>r.obs||''))],uno=mo.length===1&&mo[0]; // un mismo motivo va una sola vez, arriba
- return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}${uno?'\nMotivo: '+uno:''}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length&&!uno?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'));
+ return`*ROTURA MERCADO CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}${uno?'\nMotivo: '+uno:''}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length&&!uno?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'));
 }
 function tabla(){
  envio();
@@ -303,15 +313,15 @@ async function archivo(l){
  // iPhone exige compartir justo después del toque, sin esperas; Android puede perder la copia si el menú se abre antes
  const copia=copiar(texto(l)).then(ok=>{if(ok)aviso('Detalle copiado: pégalo en WhatsApp junto al archivo.',null,1);return ok});
  if(ANDROID)await Promise.race([copia,new Promise(k=>setTimeout(k,500))]);
- try{await navigator.share({files:[f],title:'Rotura Mercados'})}catch(e){if(e?.name!=='AbortError')excel(l,await copia)}
+ try{await navigator.share({files:[f],title:'Rotura Mercado CD Pifo'})}catch(e){if(e?.name!=='AbortError')excel(l,await copia)}
 }
-const nombre=l=>`Rotura Mercados CD Pifo ${rango(l).replaceAll('/','-')}`;
+const nombre=l=>`Rotura Mercado CD Pifo ${rango(l).replaceAll('/','-')}`;
 function libro(l){
  const X=window.XLSX;if(!X){aviso('El Excel aún está cargando. Intenta en unos segundos.');return null}
  const T=l.length,h=X.utils.aoa_to_sheet([CAB,...l.map(fila),['TOTAL','','','',...['cajas','buenas','malas'].map((k,i)=>{const c='EFG'[i];return{t:'n',v:suma(l,k),f:`SUM(${c}2:${c}${T+1})`}}),'','']]);
  h['!cols']=[12,10,10,44,12,10,10,20,22].map(wch=>({wch}));h['!autofilter']={ref:`A1:I${T+1}`};
  const g=agrupar(l),h2=X.utils.aoa_to_sheet([['Código','Descripción','Cantidad cajas','Buenas','Malas'],...g.map(x=>[x.cod,x.des,x.cajas,x.buenas,x.malas])]);h2['!cols']=[10,44,12,10,10].map(wch=>({wch}));
- for(const[o,u]of[[h,T+1],[h2,0]])for(const k in o){if(k[0]==='!')continue;const f=+k.replace(/\D/g,'');o[k].s=f===1||f===u+1&&u?{font:{bold:true,color:{rgb:'FFE600'}},fill:{fgColor:{rgb:'111111'}},alignment:{vertical:'center',wrapText:f===1}}:{border:{bottom:{style:'thin',color:{rgb:'CCCCCC'}}}}}
+ for(const[o,u]of[[h,T+1],[h2,0]])for(const k in o){if(k[0]==='!')continue;const f=+k.replace(/\D/g,'');o[k].s=f===1||f===u+1&&u?{font:{bold:true,color:{rgb:'FFE600'}},fill:{fgColor:{rgb:'111111'}},alignment:{vertical:'center',wrapText:f===1}}:{border:{bottom:{style:'thin',color:{rgb:'CCCCCC'}}}};if((o===h?/^[EFG]/:/^[CDE]/).test(k))o[k].s.alignment={...o[k].s.alignment,horizontal:'center'}}
  h['!rows']=h2['!rows']=[{hpt:32}];
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,h,'Detalle');X.utils.book_append_sheet(wb,h2,'Resumen por SKU');
  return X.write(wb,{type:'array',bookType:'xlsx'});
