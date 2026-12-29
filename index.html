@@ -61,36 +61,26 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 #lista b{font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row .p{flex:1 1 220px}
 #fin{display:grid;gap:10px;background:#1f1f1f;border:1px solid #ffe60059;border-radius:10px;padding:12px}
-.env .p{background:var(--ama);border-color:var(--ama);color:#111}.t{color:var(--foco)}
+#xe{background:var(--ama);border-color:var(--ama);color:#111}#v2{padding-block:16px 28px}#v2 pre{margin:12px 0}
 #ver{background:var(--field);box-shadow:var(--hun);border-radius:8px;padding:7px 12px;font-weight:600}
 #ver.mal{color:var(--ama);outline:2px solid var(--ama);outline-offset:-2px}#ver.ok{background:var(--ama);color:#111;box-shadow:var(--luz)}#ver.mal small{color:var(--ink)}
 #ver small{font-weight:400;font-size:14px;margin-left:8px}
 section{padding-block:28px 32px}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}.top select{width:auto}
-.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.tot div{padding:14px 18px;border-radius:10px;background:#262626;border-top:3px solid var(--ama);box-shadow:var(--rel)}
-.tot .big{color:var(--ama);font-size:46px;display:block;text-shadow:0 2px 4px #00000080}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
 .num{text-align:right;font-variant-numeric:tabular-nums}.num+td:not(.num),.num+th:not(.num){padding-left:18px}
 td button{min-height:44px;padding:4px 10px;border-color:transparent;background:none;box-shadow:none;text-decoration:underline;color:var(--foco)}
-.red{color:var(--ama);font-weight:600}
-#vacio{padding:34px 0;color:var(--soft);font-size:18px}
-.env{background:var(--top);border-top:1px solid var(--line)}
-.env .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 
-pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink);border-radius:8px;padding:16px;font:15px/1.5 Barlow,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto}
-.f{display:grid;gap:16px;align-content:start}
+pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink);border-radius:8px;padding:16px;font:15px/1.5 Barlow,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 #av{box-shadow:0 8px 20px #000000a6;position:fixed;inset:auto 16px 16px;margin:auto;max-width:540px;background:#333;border:1px solid var(--ama);color:#fff;border-radius:10px;padding:10px 16px;min-height:60px;display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:9;animation:sube .25s}
 #av.bien{background:var(--ama);color:#111}#av button{flex:none}
 @keyframes sube{from{transform:translateY(80px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
-@media(max-width:680px){.env .g{grid-template-columns:minmax(0,1fr)}nav{width:100%}nav a{flex:1;text-align:center;padding-inline:8px}#est{margin-bottom:0}main{padding-inline:10px}.quien{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quien>:first-child{grid-column:1/-1}
+@media(max-width:680px){nav{width:100%}nav a{flex:1;text-align:center;padding-inline:8px}#est{margin-bottom:0}main{padding-inline:10px}.quien{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quien>:first-child{grid-column:1/-1}
 .fila{grid-template-columns:repeat(3,minmax(0,1fr))}.fila .s,.fila .mo{grid-column:1/-1}#ok{grid-column:span 2}
 #rep{font-size:14px}#rep th,#rep td{padding:4px 5px}#rep .ix,#rep .mt{display:none}#rep small{display:block}#rep td:last-child button{display:block;margin-left:auto}#rep tfoot th{font-size:15px}
-.tot{grid-template-columns:1fr 1fr}.top select{flex:1}
-.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:8em 1fr;border:0;padding:3px 0!important;text-align:left}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:400}.stack td button{padding-inline:0 14px}}
+}
 </style></head><body>
 <header><div class="w"><div><h1>Rotura Mercados</h1><p id="est" role="status">Conectando…</p></div>
 <nav><a href="#registrar">Registrar</a><a href="#reporte">Reporte<b id="cta" hidden></b></a></nav></div></header>
@@ -113,15 +103,11 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 </form>
 <div class="hoja" tabindex="0" role="region" aria-label="SKU del reporte"><table id="rep"><thead><tr><th class="ix num">N.º</th><th>Código</th><th>Descripción</th><th class="num">Cajas</th><th class="num">Buenas</th><th class="num">Malas</th><th class="mt">Motivo</th><th></th></tr></thead><tbody id="rb"></tbody>
 <tfoot><tr><th class="ix"></th><th>Total</th><th id="rn"></th><th class="num" id="rc"></th><th class="num" id="rbu"></th><th class="num" id="rm"></th><th class="mt"></th><th></th></tr></tfoot></table></div>
-<div id="fin" hidden><div class="xl"><button class="p" id="fxl" type="button">Enviar a contacto o grupo</button><button type="button" id="fd2">Descargar Excel</button><p id="fint"></p></div></div>
+<div id="fin" hidden><div class="xl"><button class="p" id="fxl" type="button">Enviar a contacto o grupo</button><p id="fint"></p></div></div>
 </main>
-<div id="v2" hidden>
-<section class="w"><div class="top"><h2>Roturas registradas</h2><div class="row"><select id="per" aria-label="Período"><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="7">Últimos 7 días</option><option value="mes">Este mes</option><option value="todo">Todas las fechas</option></select><select id="ft" aria-label="Turno"></select></div></div>
-<div class="tot" id="tot"></div><p id="vacio"></p>
-<table class="stack" id="tab"><thead><tr><th>Fecha y turno</th><th>SKU</th><th class="num">Cajas</th><th class="num">Buenas</th><th class="num">Malas</th><th>Auxiliar</th><th></th></tr></thead><tbody id="tb"></tbody></table></section>
-<section class="env"><div class="w g"><div class="f"><h2>Enviar o descargar el reporte</h2>
- <div class="row"><button class="p" id="xe" type="button">Enviar a contacto o grupo</button><button id="xl" type="button">Descargar Excel</button></div><p id="xint"></p></div>
- <div><p class="l">Así llega el mensaje</p><pre id="msg" tabindex="0"></pre></div></div></section></div>
+<div id="v2" class="w" hidden><h2>Esto se va a enviar</h2>
+<pre id="msg" tabindex="0"></pre>
+<button class="p" id="xe" type="button">Enviar a contacto o grupo</button><p id="xint"></p></div>
 <div id="av" role="status" hidden><span id="avt"></span><button id="des" hidden>Deshacer</button></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" async></script>
 <script>{
@@ -210,8 +196,6 @@ const MAX=100,XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sh
 let fijada=false,sku=null,edit=null,db=null,modo='espera',regs=[],hits=[],act=0,undo=null,avT,bajar=null,soltar=null;
 
 $('turnos').innerHTML=TURNOS.map((t,i)=>`<label><input type="radio" name="turno" id="t${i}" value="${t}" ${TURNOS.length===1?"checked":""}><span>${t}</span></label>`).join('');
-$('ft').innerHTML='<option value="">Todos los turnos</option>'+TURNOS.map(t=>`<option>${t}</option>`).join('');
-$('ft').hidden=TURNOS.length===1;
 const turno=()=>document.querySelector('[name=turno]:checked')?.value||'',ponTurno=t=>document.querySelectorAll('[name=turno]').forEach(e=>e.checked=TURNOS.length===1||e.value===t);
 // Fecha local AAAA-MM-DD. Si nadie la cambia, siempre es la de hoy
 const dia=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -291,26 +275,19 @@ const p2=n=>String(n).padStart(2,'0');
 function iso(d){return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`}
 const fdia=r=>/^\d{4}-\d\d-\d\d$/.test(r.fec)?r.fec:iso(new Date(r.ts)); // registros antiguos no traen fecha propia
 const fecha=f=>f.split('-').reverse().join('/'),hora=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
-const visibles=()=>{const p=$('per').value,t=$('ft').value,[a,z]={hoy:[dia(),dia()],ayer:[dia(-1),dia(-1)],7:[dia(-6),dia()],mes:[dia().slice(0,8)+'01',dia()]}[p]||['','9'];return regs.filter(r=>fdia(r)>=a&&fdia(r)<=z&&(!t||r.turno===t)).sort((a,b)=>fdia(b).localeCompare(fdia(a))||b.ts-a.ts)};
 const suma=(l,k)=>l.reduce((a,r)=>a+(+r[k]||0),0);
 const agrupar=l=>{const g={};for(const r of l){const x=g[r.cod]||=({cod:r.cod,des:r.des,cajas:0,buenas:0,malas:0,mot:[]});const o=String(r.obs||'').replace(/\s+/g,' ').trim();if(o&&!x.mot.includes(o))x.mot.push(o);for(const k of['cajas','buenas','malas'])x[k]+=+r[k]||0}return Object.values(g)};
 const rango=l=>{const t=l.map(fdia).sort(),a=fecha(t[0]),b=fecha(t.at(-1));return a===b?a:a+' al '+b};
 const unicos=(l,k)=>[...new Set(l.map(r=>r[k]).filter(Boolean))].join(', ')||'sin dato';
 function texto(l,corto){
- if(!l.length)return'Aún no hay roturas en este período.';
+ if(!l.length)return'Aún no hay SKU en este reporte. Agrégalos en Registrar.';
  const C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas');
  return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'))+`\n\n*TOTAL*\nCajas dañadas: ${C}\nUnidades buenas: ${B}\nUnidades malas: ${M}\nVerificado: ${B} + ${M} = ${B+M} unidades`;
 }
 function tabla(){
- const hoy=regs.filter(r=>fdia(r)===dia()).length;$('cta').hidden=!hoy;$('cta').textContent=hoy;
- const l=visibles(),C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas');
- $('tot').innerHTML=[[l.length,'registros'],[C,'cajas dañadas'],[B,'unidades buenas'],[M,'unidades malas']].map(([n,t])=>`<div><span class="big">${n}</span>${t}</div>`).join('');
- $('tab').hidden=!l.length;$('vacio').hidden=!!l.length;$('vacio').textContent=modo==='espera'?'Cargando registros…':'Aún no hay roturas en este período. La primera que guardes aparecerá aquí.';
- $('tb').innerHTML=l.map(r=>`<tr><td data-l="Fecha y turno">${fecha(fdia(r))} ${esc(r.turno)}</td><td data-l="SKU"><span><b>${esc(r.cod)}</b> ${esc(r.des)}${r.obs?`<br>Motivo: ${esc(r.obs)}`:''}</span></td><td class="num" data-l="Cajas">${esc(r.cajas)}</td><td class="num" data-l="Buenas">${esc(r.buenas)}</td><td class="num red" data-l="Malas">${esc(r.malas)}</td><td data-l="Auxiliar">${esc(r.resp)}</td><td data-l=""><span><button data-e="${esc(r.id)}">Editar</button><button data-x="${esc(r.id)}">Borrar</button></span></td></tr>`).join('');
  envio();
 }
-$('per').onchange=$('ft').onchange=tabla;
-$('tb').onclick=$('rb').onclick=async e=>{
+$('rb').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;const r=regs.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
  if(b.dataset.x){try{await quitar(r.id);if(edit?.id===r.id)limpiar();aviso('Registro '+r.cod+' borrado.',()=>poner(r).catch(fallo))}catch(x){fallo(x)}return}
  edit={id:r.id,ts:r.ts};fijada=true;$('fecha').value=fdia(r);ponTurno(r.turno);sku=SKUS.find(s=>s[0]===r.cod)||[r.cod,r.des,'',r.uxc,r.tipo];$('q').value=sku[0]+' · '+sku[1];for(const k of['cajas','buenas','malas','obs','resp'])$(k).value=r[k]??'';
@@ -328,16 +305,16 @@ const ANDROID=/Android/.test(navigator.userAgent),CSV='text/csv';
 const comparte=()=>{try{return!!(!window.claude&&/Android|iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[ANDROID?new File(['x'],'a.csv',{type:CSV}):new File(['x'],'a.xlsx',{type:XL})]}))}catch{return false}};
 const csv=l=>'\ufeff'+[['Fecha','Turno','Auxiliar','Código','Descripción','Tipo','Unid. por caja','Cajas dañadas','Unidades buenas','Unidades malas','Motivo'],...l.map(r=>[fecha(fdia(r)),r.turno||'',r.resp,r.cod,r.des,r.tipo,r.uxc,r.cajas,r.buenas,r.malas,r.obs]),['TOTAL','','','','','','',suma(l,'cajas'),suma(l,'buenas'),suma(l,'malas'),'']].map(f=>f.map(v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[;"\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v}).join(';')).join('\r\n');
 function envio(){
- const l=visibles();$('msg').textContent=texto(l);$('xe').disabled=$('xl').disabled=!l.length;
- const mio=mios(),n=mio.length,C=suma(mio,'cajas'),B=suma(mio,'buenas'),M=suma(mio,'malas');
+ const mio=mios(),n=mio.length;$('msg').textContent=texto(mio);$('xe').disabled=!n;$('cta').hidden=!n;$('cta').textContent=n;
+ const C=suma(mio,'cajas'),B=suma(mio,'buenas'),M=suma(mio,'malas');
  $('rb').innerHTML=n?mio.map((r,i)=>`<tr data-id="${esc(r.id)}"${edit?.id===r.id?' class="ed"':''}><td class="ix num">${i+1}</td><td><b>${esc(r.cod)}</b></td><td>${esc(r.des)}${r.obs?`<small>${esc(r.obs)}</small>`:''}</td><td class="num">${esc(r.cajas)}</td><td class="num">${esc(r.buenas)}</td><td class="num">${esc(r.malas)}</td><td class="mt">${esc(r.obs)}</td><td><button type="button" data-e="${esc(r.id)}">Editar</button><button type="button" data-x="${esc(r.id)}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="8" class="va">Agrega el primer SKU. Cada uno se suma aquí.</td></tr>';
  $('rn').textContent=`${n} de ${MAX} SKU`;$('rc').textContent=C;$('rbu').textContent=B;$('rm').textContent=M;
- $('fin').hidden=!n;$('fd2').hidden=$('xl').hidden=!bajar;
+ $('fin').hidden=!n;
  $('fint').textContent=$('xint').textContent=comparte()?'Elige WhatsApp y luego el contacto o el grupo. Van el archivo y el detalle. Si el detalle no aparece, pégalo en el chat: ya queda copiado.':bajar?'Se descarga el Excel y se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo y adjunta el archivo.':'Se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo.';
 }
 $('f').addEventListener('change',envio);
 $('resp').value=mem.get('resp')||'';$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
-$('xl').onclick=()=>excel(visibles());$('fd2').onclick=()=>excel(mios());$('xe').onclick=()=>enviar(visibles());$('fxl').onclick=()=>enviar(mios());
+$('xe').onclick=$('fxl').onclick=()=>enviar(mios());
 // Celular: archivo y detalle juntos en el menú de compartir. Algunos WhatsApp ignoran el texto que acompaña a un archivo, por eso también se copia.
 // Computadora: una página no puede adjuntar, así que descarga el Excel y abre WhatsApp con el detalle
 async function enviar(l){
@@ -365,7 +342,7 @@ async function excel(l){
 };
 
 // Lo escrito se conserva si la página se actualiza
-const estado=()=>({cod:sku?.[0],edit,turno:turno(),fijada,v:Object.fromEntries(['q','cajas','buenas','malas','obs','resp','per','ft','fecha'].map(i=>[i,$(i).value]))});
+const estado=()=>({cod:sku?.[0],edit,turno:turno(),fijada,v:Object.fromEntries(['q','cajas','buenas','malas','obs','resp','fecha'].map(i=>[i,$(i).value]))});
 function ver(){const v=location.hash==='#reporte';$('v1').hidden=v;$('v2').hidden=!v;document.querySelectorAll('nav a').forEach(a=>{if((a.hash==='#reporte')===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});alDia();if(v)tabla()}
 addEventListener('hashchange',()=>{ver();scrollTo(0,0)});ver();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){alDia();tabla()}});
