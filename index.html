@@ -256,8 +256,8 @@ const rango=l=>{const t=l.map(fdia).sort(),a=fecha(t[0]),b=fecha(t.at(-1));retur
 const unicos=(l,k)=>[...new Set(l.map(r=>r[k]).filter(Boolean))].join(', ')||'sin dato';
 function texto(l,corto){
  if(!l.length)return'Aún no hay SKU en este reporte. Agrégalos en Registrar.';
- const C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas'),mo=[...new Set(l.map(r=>r.obs||''))],uno=mo.length===1&&mo[0]; // un mismo motivo va una sola vez, arriba
- return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}${uno?'\nMotivo: '+uno:''}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length&&!uno?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'))+`\n\n*TOTAL*\nCajas dañadas: ${C}\nUnidades buenas: ${B}\nUnidades malas: ${M}\nVerificado: ${B} + ${M} = ${B+M} unidades`;
+ const mo=[...new Set(l.map(r=>r.obs||''))],uno=mo.length===1&&mo[0]; // un mismo motivo va una sola vez, arriba
+ return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}${uno?'\nMotivo: '+uno:''}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length&&!uno?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'));
 }
 function tabla(){
  envio();
