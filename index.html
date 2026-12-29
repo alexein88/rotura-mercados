@@ -22,7 +22,7 @@ main{max-width:1240px;margin:auto;padding:14px max(16px,3vw) 28px;display:grid;g
 #f{display:grid;gap:10px}
 .quien{display:grid;grid-template-columns:minmax(0,2fr) 170px minmax(110px,1fr);gap:10px}
 .fila{display:grid;grid-template-columns:minmax(0,2.4fr) 84px 84px 84px minmax(0,1.5fr) auto auto;gap:8px;align-items:end;background:#1f1f1f;border:1.5px solid var(--ama);border-radius:10px;padding:10px;box-shadow:var(--rel)}
-#rep .num:not(.ix){text-align:center}.fila label:is([for=cajas],[for=buenas],[for=malas]){text-align:center}.nu[readonly]{background:none;border-style:dashed;box-shadow:none}.nu{text-align:center;font-weight:600;font-size:19px!important;color:var(--ama)!important;padding-inline:4px!important}
+#seg{margin:auto;width:min(340px,calc(100vw - 32px));background:#1f1f1f;color:var(--ink);border:2px solid var(--ama);border-radius:12px;padding:20px;text-align:center}#seg::backdrop{background:#000000b3}#seg h2{color:var(--ama);font-size:34px}#seg p{margin:8px 0 16px}#seg button{flex:1 1 0;min-height:52px;font-size:18px}#seg .p{background:var(--ama);border-color:var(--ama);color:#111}#rep .num:not(.ix){text-align:center}.fila label:is([for=cajas],[for=buenas],[for=malas]){text-align:center}.nu[readonly]{background:none;border-style:dashed;box-shadow:none}.nu{text-align:center;font-weight:600;font-size:19px!important;color:var(--ama)!important;padding-inline:4px!important}
 .hoja{max-height:56vh;overflow:auto;border:1px solid #ffe60059;border-radius:10px;background:#181818}
 #rep{border-collapse:separate;border-spacing:0;font-size:15px}
 #rep th,#rep td{padding:4px 8px;border-bottom:1px solid #333}
@@ -104,6 +104,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 <div id="v2" class="w" hidden><h2>Esto se va a enviar</h2>
 <pre id="msg" tabindex="0"></pre>
 <button class="p" id="xe" type="button">Enviar archivo</button><p id="xint"></p></div>
+<dialog id="seg" aria-labelledby="segt"><h2 id="segt">¿Está seguro?</h2><p>Se borran todos los SKU de este reporte.</p><div class="row"><button class="p" id="si" type="button">Sí</button><button id="no" type="button" autofocus>No</button></div></dialog>
 <div id="av" role="status" hidden><span id="avt"></span><button id="des" hidden>Deshacer</button></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" async></script>
 <script>{
@@ -218,18 +219,18 @@ $('f').addEventListener('keydown',e=>{ // Enter pasa al campo siguiente hasta qu
 $('nums').oninput=e=>{if(!e.target.classList.contains('nu'))return;e.target.value=e.target.value.replace(/\D/g,'');pintar()};
 
 function limpiar(){if(edit){fijada=false;ponTurno('')}sku=edit=null;alDia();for(const i of['q','cajas','buenas','malas','obs'])$(i).value='';pintar()}
-// Con algo escrito limpia la fila; con la fila vacía vacía la tabla para empezar otro reporte
-let vaciando=false;
-$('lim').onclick=async()=>{
- if(vaciando)return;const l=mios();
+// Limpiar pregunta y, con Sí, borra la fila y todos los SKU de este reporte. Al editar, el botón solo cancela
+$('lim').onclick=()=>{
  if(edit)return limpiar();
- if(['q','cajas','buenas'].some(i=>$(i).value)){limpiar();aviso(l.length?`Fila limpia. Pulsa Limpiar otra vez para quitar ${l.length===1?'el SKU agregado':`los ${l.length} SKU agregados`}.`:'Fila limpia.',null,1);return}
- if(!l.length)return aviso('No hay nada que limpiar.');
- vaciando=true;const fuera=[];
- try{for(const r of l){await quitar(r.id);fuera.push(r)}}catch(x){fallo(x)}finally{vaciando=false}
- if(fuera.length)aviso(`Tabla limpia: ${fuera.length} SKU quitado${fuera.length===1?'':'s'}.`,async()=>{try{for(const r of fuera)await poner(r)}catch(x){fallo(x)}});
+ if(!mios().length&&!['q','cajas','buenas'].some(i=>$(i).value))return aviso('No hay nada que limpiar.');
+ $('seg').showModal();
 };
-function aviso(t,fn,bien){clearTimeout(avT);$('av').className=bien?'bien':'';$('avt').textContent=t;undo=fn||null;$('des').hidden=!fn;$('av').hidden=false;avT=setTimeout(()=>$('av').hidden=true,fn?12000:5000)}
+$('no').onclick=()=>$('seg').close();
+$('si').onclick=async()=>{
+ $('seg').close();const l=mios();limpiar();
+ try{for(const r of l)await quitar(r.id);aviso('Listo, todo limpio.',null,1)}catch(x){fallo(x)}
+};
+function aviso(t,fn,bien){clearTimeout(avT);$('av').className=bien?'bien':'';$('avt').textContent=t;undo=fn||null;$('des').hidden=!fn;$('av').hidden=false;avT=setTimeout(()=>$('av').hidden=true,fn?9000:5000)}
 $('des').onclick=async()=>{const u=undo;$('av').hidden=true;if(u)await u()};
 
 // Guardado: en la cuenta (db); si no está disponible, en este equipo
@@ -300,7 +301,8 @@ function envio(){
  $('fin').hidden=!n;
  $('fint').textContent=$('xint').textContent=comparte()?'El detalle se copia solo. En WhatsApp, mantén pulsado donde se escribe, toca Pegar y envía todo junto.':bajar?'Se descarga el Excel y se copia el detalle. En WhatsApp, adjunta el archivo y pega el detalle.':'Desde aquí se abre WhatsApp solo con el detalle.';
 }
-$('f').addEventListener('change',envio);
+// La fila de ingreso no redibuja la tabla: si lo hiciera al salir de un campo, se perdería el primer toque en Editar o Quitar
+$('f').addEventListener('change',e=>{if(!$('nums').contains(e.target))envio()});
 if(PERSONAS.includes(mem.get('resp')))$('resp').value=mem.get('resp');$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
 $('xe').onclick=$('fxl').onclick=()=>archivo(mios());
 // WhatsApp ignora el texto que acompaña a un archivo y rechaza una foto junto con un archivo ("mensaje vacío"). Por eso va el archivo y el detalle se copia para pegarlo.
