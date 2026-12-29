@@ -86,7 +86,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 <nav><a href="#registrar">Registrar</a><a href="#reporte">Reporte<b id="cta" hidden></b></a></nav></div></header>
 <main id="v1">
 <form id="f" autocomplete="off" novalidate>
- <div class="quien"><div><label for="resp">Auxiliar que reporta</label><input id="resp" maxlength="80" placeholder="Nombre y apellido"></div>
+ <div class="quien"><div><label for="resp">Auxiliar que reporta</label><select id="resp"></select></div>
   <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
   <fieldset><legend>Turno</legend><div class="seg" id="turnos"></div></fieldset></div>
  <div class="fila" id="nums">
@@ -191,10 +191,12 @@ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 const uds=n=>n+(n===1?' unidad':' unidades'),cjs=n=>n+(n===1?' caja':' cajas');
 const mem={get(k){try{return localStorage.getItem('roturas.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('roturas.'+k,v);return true}catch{return false}}};
 const local=()=>{try{return JSON.parse(mem.get('datos'))||[]}catch{return[]}};
+const PERSONAS=['Ever Guerrero','Jorge Ayenla','Kevin Saravia','Milton Chicaiza','Oscar Zarche']; // proyecto CNRQ. La página es pública: solo nombre y apellido
 const TURNOS=['Mañana']; // por ahora solo este; Tarde y Velada se agregan aquí
 const MAX=100,XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 let fijada=false,sku=null,edit=null,db=null,modo='espera',regs=[],hits=[],act=0,undo=null,avT,bajar=null,soltar=null;
 
+$('resp').innerHTML='<option value="">Elige tu nombre</option>'+PERSONAS.map(p=>`<option>${p}</option>`).join('');
 $('turnos').innerHTML=TURNOS.map((t,i)=>`<label><input type="radio" name="turno" id="t${i}" value="${t}" ${TURNOS.length===1?"checked":""}><span>${t}</span></label>`).join('');
 const turno=()=>document.querySelector('[name=turno]:checked')?.value||'',ponTurno=t=>document.querySelectorAll('[name=turno]').forEach(e=>e.checked=TURNOS.length===1||e.value===t);
 // Fecha local AAAA-MM-DD. Si nadie la cambia, siempre es la de hoy
@@ -258,7 +260,7 @@ const fallo=e=>aviso(e?.code==='quota_exceeded'?'No se guardó: el almacenamient
 $('f').onsubmit=async e=>{
  e.preventDefault();if($('ok').disabled)return;const r=revisar();if(!r.ok)return;
  alDia();
- if(!$('resp').value.trim()){aviso('Escribe el nombre del auxiliar que reporta.');$('resp').focus();return}
+ if(!$('resp').value.trim()){aviso('Elige el nombre de quien reporta.');$('resp').focus();return}
  if(!turno()){aviso('Elige el turno.');$('t0').focus();return}
  if(!$('fecha').value||$('fecha').value>dia()){aviso('Revisa la fecha: no puede estar vacía ni ser futura.');$('fecha').focus();return}
  if(!edit&&mios().length>=MAX){aviso(`Este reporte ya tiene ${MAX} SKU, que es el máximo. Envíalo y empieza otro.`);return}
@@ -290,7 +292,7 @@ function tabla(){
 $('rb').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;const r=regs.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
  if(b.dataset.x){try{await quitar(r.id);if(edit?.id===r.id)limpiar();aviso('Registro '+r.cod+' borrado.',()=>poner(r).catch(fallo))}catch(x){fallo(x)}return}
- edit={id:r.id,ts:r.ts};fijada=true;$('fecha').value=fdia(r);ponTurno(r.turno);sku=SKUS.find(s=>s[0]===r.cod)||[r.cod,r.des,'',r.uxc,r.tipo];$('q').value=sku[0]+' · '+sku[1];for(const k of['cajas','buenas','malas','obs','resp'])$(k).value=r[k]??'';
+ edit={id:r.id,ts:r.ts};fijada=true;$('fecha').value=fdia(r);ponTurno(r.turno);sku=SKUS.find(s=>s[0]===r.cod)||[r.cod,r.des,'',r.uxc,r.tipo];$('q').value=sku[0]+' · '+sku[1];if(r.resp&&![...$('resp').options].some(o=>o.value===r.resp))$('resp').add(new Option(r.resp));for(const k of['cajas','buenas','malas','obs','resp'])$(k).value=r[k]??'';
  pintar();location.hash='registrar';ver();$('cajas').focus();$('cajas').select();
 };
 
@@ -313,7 +315,7 @@ function envio(){
  $('fint').textContent=$('xint').textContent=comparte()?'Elige WhatsApp y luego el contacto o el grupo. Van el archivo y el detalle. Si el detalle no aparece, pégalo en el chat: ya queda copiado.':bajar?'Se descarga el Excel y se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo y adjunta el archivo.':'Se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo.';
 }
 $('f').addEventListener('change',envio);
-$('resp').value=mem.get('resp')||'';$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
+if(PERSONAS.includes(mem.get('resp')))$('resp').value=mem.get('resp');$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
 $('xe').onclick=$('fxl').onclick=()=>enviar(mios());
 // Celular: archivo y detalle juntos en el menú de compartir. Algunos WhatsApp ignoran el texto que acompaña a un archivo, por eso también se copia.
 // Computadora: una página no puede adjuntar, así que descarga el Excel y abre WhatsApp con el detalle
