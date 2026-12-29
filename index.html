@@ -61,7 +61,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 #lista b{font-variant-numeric:tabular-nums}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row .p{flex:1 1 220px}
 #fin{display:grid;gap:10px;background:#1f1f1f;border:1px solid #ffe60059;border-radius:10px;padding:12px}
-#xe,#xde{background:var(--ama);border-color:var(--ama);color:#111}#v2{padding-block:16px 28px}#v2 pre{margin:12px 0}
+#xe{background:var(--ama);border-color:var(--ama);color:#111}#v2{padding-block:16px 28px}#v2 pre{margin:12px 0}
 section{padding-block:28px 32px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
@@ -99,11 +99,11 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 </form>
 <div class="hoja" tabindex="0" role="region" aria-label="SKU del reporte"><table id="rep"><thead><tr><th class="ix num">N.º</th><th>Código</th><th>Descripción</th><th class="num">Cajas</th><th class="num">Buenas</th><th class="num">Malas</th><th class="mt">Motivo</th><th></th></tr></thead><tbody id="rb"></tbody>
 <tfoot><tr><th class="ix"></th><th>Total</th><th id="rn"></th><th class="num" id="rc"></th><th class="num" id="rbu"></th><th class="num" id="rm"></th><th class="mt"></th><th></th></tr></tfoot></table></div>
-<div id="fin" hidden><div class="xl"><button class="p" id="fxl" type="button">Enviar archivo</button><button class="p" id="fde" type="button">Enviar detalle</button><p id="fint"></p></div></div>
+<div id="fin" hidden><div class="xl"><button class="p" id="fxl" type="button">Enviar archivo</button><p id="fint"></p></div></div>
 </main>
 <div id="v2" class="w" hidden><h2>Esto se va a enviar</h2>
 <pre id="msg" tabindex="0"></pre>
-<div class="xl"><button class="p" id="xe" type="button">Enviar archivo</button><button class="p" id="xde" type="button">Enviar detalle</button></div><p id="xint"></p></div>
+<button class="p" id="xe" type="button">Enviar archivo</button><p id="xint"></p></div>
 <div id="av" role="status" hidden><span id="avt"></span><button id="des" hidden>Deshacer</button></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" async></script>
 <script>{
@@ -283,22 +283,27 @@ const TURNO_NUM={'Mañana':'Turno 2'},CAB=['Fecha','Turno','Código','Descripci�
 const fila=r=>[fecha(fdia(r)),TURNO_NUM[r.turno]||r.turno||'',r.cod,r.des,r.cajas,r.buenas,r.malas,r.obs,r.resp];
 const csv=l=>'\ufeff'+[CAB,...l.map(r=>fila(r)),['TOTAL','','','',suma(l,'cajas'),suma(l,'buenas'),suma(l,'malas'),'','']].map(f=>f.map(v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[;"\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v}).join(';')).join('\r\n');
 function envio(){
- const mio=mios(),n=mio.length;$('msg').textContent=texto(mio);$('xe').disabled=$('xde').disabled=!n;$('fxl').hidden=$('xe').hidden=!bajar;$('cta').hidden=!n;$('cta').textContent=n;
+ const mio=mios(),n=mio.length;$('msg').textContent=texto(mio);$('xe').disabled=!n;$('cta').hidden=!n;$('cta').textContent=n;
  const C=suma(mio,'cajas'),B=suma(mio,'buenas'),M=suma(mio,'malas');
  $('rb').innerHTML=n?mio.map((r,i)=>`<tr data-id="${esc(r.id)}"${edit?.id===r.id?' class="ed"':''}><td class="ix num">${i+1}</td><td><b>${esc(r.cod)}</b></td><td>${esc(r.des)}${r.obs&&(MOTIVOS.length>1||r.obs!==MOTIVOS[0])?`<small>${esc(r.obs)}</small>`:''}</td><td class="num">${esc(r.cajas)}</td><td class="num">${esc(r.buenas)}</td><td class="num">${esc(r.malas)}</td><td class="mt">${esc(r.obs)}</td><td><button type="button" data-e="${esc(r.id)}">Editar</button><button type="button" data-x="${esc(r.id)}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="8" class="va">Agrega el primer SKU. Cada uno se suma aquí.</td></tr>';
  $('rn').textContent=`${n} de ${MAX} SKU`;$('rc').textContent=C;$('rbu').textContent=B;$('rm').textContent=M;
  $('fin').hidden=!n;
- $('fint').textContent=$('xint').textContent=(!bajar?'':comparte()?'Archivo: elige WhatsApp y el contacto o grupo. ':'Archivo: se descarga el Excel para adjuntarlo. ')+'Detalle: se abre WhatsApp con el texto ya escrito.';
+ $('fint').textContent=$('xint').textContent=comparte()?'El detalle se copia solo. En WhatsApp, mantén pulsado donde se escribe, toca Pegar y envía todo junto.':bajar?'Se descarga el Excel y se copia el detalle. En WhatsApp, adjunta el archivo y pega el detalle.':'Desde aquí se abre WhatsApp solo con el detalle.';
 }
 $('f').addEventListener('change',envio);
 if(PERSONAS.includes(mem.get('resp')))$('resp').value=mem.get('resp');$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
-$('xe').onclick=$('fxl').onclick=()=>archivo(mios());$('xde').onclick=$('fde').onclick=()=>detalle(mios());
-// Dos envíos separados: WhatsApp ignora el texto que acompaña a un archivo y rechaza una foto junto con un archivo ("mensaje vacío")
+$('xe').onclick=$('fxl').onclick=()=>archivo(mios());
+// WhatsApp ignora el texto que acompaña a un archivo y rechaza una foto junto con un archivo ("mensaje vacío"). Por eso va el archivo y el detalle se copia para pegarlo.
+// Sin descargas ni menú de compartir solo queda abrir WhatsApp con el texto
 function detalle(l){const a=document.createElement('a');a.href=enlace(l);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
+const copiar=t=>{try{return navigator.clipboard.writeText(t).then(()=>true,()=>false)}catch{return Promise.resolve(false)}};
 async function archivo(l){
- if(!comparte())return excel(l);
+ if(!comparte()){if(!bajar)return detalle(l);const ok=await copiar(texto(l));return excel(l,ok)}
  let f;if(ANDROID)f=new File([csv(l)],nombre(l)+'.csv',{type:CSV});else{const d=libro(l);if(!d)return;f=new File([d],nombre(l)+'.xlsx',{type:XL})}
- try{await navigator.share({files:[f],title:'Rotura Mercados'})}catch(e){if(e?.name!=='AbortError')excel(l)}
+ // iPhone exige compartir justo después del toque, sin esperas; Android puede perder la copia si el menú se abre antes
+ const copia=copiar(texto(l)).then(ok=>{if(ok)aviso('Detalle copiado: pégalo en WhatsApp junto al archivo.',null,1);return ok});
+ if(ANDROID)await Promise.race([copia,new Promise(k=>setTimeout(k,500))]);
+ try{await navigator.share({files:[f],title:'Rotura Mercados'})}catch(e){if(e?.name!=='AbortError')excel(l,await copia)}
 }
 const nombre=l=>`Rotura Mercados CD Pifo ${rango(l).replaceAll('/','-')}`;
 function libro(l){
@@ -311,9 +316,9 @@ function libro(l){
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,h,'Detalle');X.utils.book_append_sheet(wb,h2,'Resumen por SKU');
  return X.write(wb,{type:'array',bookType:'xlsx'});
 }
-async function excel(l){
+async function excel(l,copiado){
  const data=libro(l);if(!data)return;
- try{await bajar.save({filename:nombre(l)+'.xlsx',data});aviso('Excel descargado. Ya puedes adjuntarlo.',null,1)}catch(e){if(e?.code!=='declined')aviso('No se pudo descargar. Intenta otra vez.')}
+ try{await bajar.save({filename:nombre(l)+'.xlsx',data});aviso(copiado?'Excel descargado y detalle copiado. Adjunta el archivo y pega el detalle.':'Excel descargado. Ya puedes adjuntarlo.',null,1)}catch(e){if(e?.code!=='declined')aviso('No se pudo descargar. Intenta otra vez.')}
 };
 
 // Lo escrito se conserva si la página se actualiza
