@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rotura Mercados</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Aplicación para reportar roturas de bodega. El auxiliar pone su nombre, turno y fecha, busca un SKU por código o descripción, escribe cajas SAP dañadas, unidades buenas y malas, y la página comprueba que cuadre y suma cada fila a una tabla compacta de hasta 100 SKU. El reporte se descarga en Excel o se envía por WhatsApp o correo. Negro opaco con amarillo eléctrico, con tarjetas en relieve. También: control de mermas, averías, daños de inventario.">
+<meta name="claude:search" content="Aplicación para reportar roturas de bodega. El auxiliar pone su nombre, turno y fecha, busca un SKU por código o descripción, escribe cajas dañadas, unidades buenas y malas, y la página comprueba que cuadre y suma cada fila a una tabla compacta de hasta 100 SKU. El reporte se descarga en Excel o se envía por WhatsApp o correo. Negro opaco con amarillo eléctrico, con tarjetas en relieve. También: control de mermas, averías, daños de inventario.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{--ama:#ffe600;--luz:0 0 14px #ffe60066;--bg:#0d0d0d;--top:#050505;--pan:#222;--field:#0a0a0a;--rel:inset 0 1px 0 #ffffff1c,inset 0 -2px 0 #00000047,0 3px 8px #00000059;--hun:inset 0 2px 5px #000000a6,0 1px 0 #ffffff1a;--ink:#f3f1ea;--soft:#b8b5ab;--line:#4a4a4a;--foco:#ffe600}
@@ -106,7 +106,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
   <div class="s"><label for="q">SKU <small>código o descripción</small></label>
   <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" placeholder="Ej.: 8391 o club 330">
   <ul id="lista" role="listbox" aria-label="SKU encontrados" hidden></ul></div>
-  <div><label for="cajas">Cajas SAP</label><input id="cajas" class="nu" inputmode="numeric" maxlength="5"></div>
+  <div><label for="cajas">Cajas</label><input id="cajas" class="nu" inputmode="numeric" maxlength="5"></div>
   <div><label for="buenas">Buenas</label><input id="buenas" class="nu" inputmode="numeric" maxlength="6"></div>
   <div><label for="malas">Malas</label><input id="malas" class="nu" inputmode="numeric" maxlength="6"></div>
   <div class="mo"><label for="obs">Motivo <small>opcional</small></label><input id="obs" maxlength="300" placeholder="Por qué se rompió"></div>
@@ -124,7 +124,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 <div id="v2" hidden>
 <section class="w"><div class="top"><h2>Roturas registradas</h2><div class="row"><select id="per" aria-label="Período"><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="7">Últimos 7 días</option><option value="mes">Este mes</option><option value="todo">Todas las fechas</option></select><select id="ft" aria-label="Turno"></select></div></div>
 <div class="tot" id="tot"></div><p id="vacio"></p>
-<table class="stack" id="tab"><thead><tr><th>Fecha y turno</th><th>SKU</th><th class="num">Cajas SAP</th><th class="num">Buenas</th><th class="num">Malas</th><th>Auxiliar</th><th></th></tr></thead><tbody id="tb"></tbody></table></section>
+<table class="stack" id="tab"><thead><tr><th>Fecha y turno</th><th>SKU</th><th class="num">Cajas</th><th class="num">Buenas</th><th class="num">Malas</th><th>Auxiliar</th><th></th></tr></thead><tbody id="tb"></tbody></table></section>
 <section class="env"><div class="w g"><div class="f"><h2>Enviar o descargar el reporte</h2>
  <div><label for="tel">Número de WhatsApp <small>opcional; vacío para elegir el contacto</small></label><input id="tel" type="tel" inputmode="tel" placeholder="Ej.: 09XXXXXXXX"></div>
  <a class="b p" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
@@ -136,7 +136,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 <div id="av" role="status" hidden><span id="avt"></span><button id="des" hidden>Deshacer</button></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" async></script>
 <script>{
-// [código, descripción, marca, unidades por caja SAP, tipo]
+// [código, descripción, marca, unidades por caja, tipo]
 const SKUS=[
 ["19458", "JABA 1/1 UNIFIADA PT", "Jabas vacías", 1, "RB"],
 ["19457", "JABA 1000 PT", "Jabas vacías", 1, "RB"],
@@ -213,7 +213,7 @@ const SKUS=[
 ];
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const uds=n=>n+(n===1?' unidad':' unidades'),cjs=n=>n+(n===1?' caja SAP':' cajas SAP');
+const uds=n=>n+(n===1?' unidad':' unidades'),cjs=n=>n+(n===1?' caja':' cajas');
 const mem={get(k){try{return localStorage.getItem('roturas.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('roturas.'+k,v);return true}catch{return false}}};
 const local=()=>{try{return JSON.parse(mem.get('datos'))||[]}catch{return[]}};
 const TURNOS=['Mañana']; // por ahora solo este; Tarde y Velada se agregan aquí
@@ -236,7 +236,7 @@ const val=i=>/^\d+$/.test($(i).value)?+$(i).value:null;
 function revisar(){
  if(!sku)return{t:'Busca el SKU',s:'Luego escribe cajas, buenas y malas, y pulsa Enter para agregarlo.'};
  const c=val('cajas'),b=val('buenas'),m=val('malas'),u=sku[3];
- if(!c)return{t:'Ingresa las cajas SAP dañadas',s:`Cada caja trae ${uds(u)}.`};
+ if(!c)return{t:'Ingresa las cajas dañadas',s:`Cada caja trae ${uds(u)}.`};
  const T=c*u,sum=(b||0)+(m||0),r={T,b:b||0,m:m||0},cuenta=`${cjs(c)} × ${u} = ${uds(T)}`;
  if(sum>T)return{...r,c:'mal',t:`No cuadra: ${sum-T===1?'sobra':'sobran'} ${uds(sum-T)}`,s:`${cuenta}. Contaste ${sum}.`};
  if(b===null&&m===null)return{...r,t:`Son ${uds(T)}: escribe buenas y malas`,s:cuenta+'.'};
@@ -312,14 +312,14 @@ const unicos=(l,k)=>[...new Set(l.map(r=>r[k]).filter(Boolean))].join(', ')||'si
 function texto(l,corto){
  if(!l.length)return'Aún no hay roturas en este período.';
  const C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas');
- return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas SAP: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'))+`\n\n*TOTAL*\nCajas SAP dañadas: ${C}\nUnidades buenas: ${B}\nUnidades malas: ${M}\nVerificado: ${B} + ${M} = ${B+M} unidades`;
+ return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'))+`\n\n*TOTAL*\nCajas dañadas: ${C}\nUnidades buenas: ${B}\nUnidades malas: ${M}\nVerificado: ${B} + ${M} = ${B+M} unidades`;
 }
 function tabla(){
  const hoy=regs.filter(r=>fdia(r)===dia()).length;$('cta').hidden=!hoy;$('cta').textContent=hoy;
  const l=visibles(),C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas');
- $('tot').innerHTML=[[l.length,'registros'],[C,'cajas SAP dañadas'],[B,'unidades buenas'],[M,'unidades malas']].map(([n,t])=>`<div><span class="big">${n}</span>${t}</div>`).join('');
+ $('tot').innerHTML=[[l.length,'registros'],[C,'cajas dañadas'],[B,'unidades buenas'],[M,'unidades malas']].map(([n,t])=>`<div><span class="big">${n}</span>${t}</div>`).join('');
  $('tab').hidden=!l.length;$('vacio').hidden=!!l.length;$('vacio').textContent=modo==='espera'?'Cargando registros…':'Aún no hay roturas en este período. La primera que guardes aparecerá aquí.';
- $('tb').innerHTML=l.map(r=>`<tr><td data-l="Fecha y turno">${fecha(fdia(r))} ${esc(r.turno)}</td><td data-l="SKU"><span><b>${esc(r.cod)}</b> ${esc(r.des)}${r.obs?`<br>Motivo: ${esc(r.obs)}`:''}</span></td><td class="num" data-l="Cajas SAP">${esc(r.cajas)}</td><td class="num" data-l="Buenas">${esc(r.buenas)}</td><td class="num red" data-l="Malas">${esc(r.malas)}</td><td data-l="Auxiliar">${esc(r.resp)}</td><td data-l=""><span><button data-e="${esc(r.id)}">Editar</button><button data-x="${esc(r.id)}">Borrar</button></span></td></tr>`).join('');
+ $('tb').innerHTML=l.map(r=>`<tr><td data-l="Fecha y turno">${fecha(fdia(r))} ${esc(r.turno)}</td><td data-l="SKU"><span><b>${esc(r.cod)}</b> ${esc(r.des)}${r.obs?`<br>Motivo: ${esc(r.obs)}`:''}</span></td><td class="num" data-l="Cajas">${esc(r.cajas)}</td><td class="num" data-l="Buenas">${esc(r.buenas)}</td><td class="num red" data-l="Malas">${esc(r.malas)}</td><td data-l="Auxiliar">${esc(r.resp)}</td><td data-l=""><span><button data-e="${esc(r.id)}">Editar</button><button data-x="${esc(r.id)}">Borrar</button></span></td></tr>`).join('');
  envio();
 }
 $('per').onchange=$('ft').onchange=tabla;
@@ -345,7 +345,7 @@ const mios=()=>{const yo=norm($('resp').value.trim());return regs.filter(r=>fdia
 // Chrome en Android no deja compartir .xlsx, pero sí .csv, que también abre en Excel
 const ANDROID=/Android/.test(navigator.userAgent),CSV='text/csv';
 const comparte=()=>{try{return!!(!window.claude&&/Android|iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[ANDROID?new File(['x'],'a.csv',{type:CSV}):new File(['x'],'a.xlsx',{type:XL})]}))}catch{return false}};
-const csv=l=>'\ufeff'+[['Fecha','Turno','Auxiliar','Código','Descripción','Tipo','Unid. por caja SAP','Cajas SAP dañadas','Unidades buenas','Unidades malas','Motivo'],...l.map(r=>[fecha(fdia(r)),r.turno||'',r.resp,r.cod,r.des,r.tipo,r.uxc,r.cajas,r.buenas,r.malas,r.obs]),['TOTAL','','','','','','',suma(l,'cajas'),suma(l,'buenas'),suma(l,'malas'),'']].map(f=>f.map(v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[;"\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v}).join(';')).join('\r\n');
+const csv=l=>'\ufeff'+[['Fecha','Turno','Auxiliar','Código','Descripción','Tipo','Unid. por caja','Cajas dañadas','Unidades buenas','Unidades malas','Motivo'],...l.map(r=>[fecha(fdia(r)),r.turno||'',r.resp,r.cod,r.des,r.tipo,r.uxc,r.cajas,r.buenas,r.malas,r.obs]),['TOTAL','','','','','','',suma(l,'cajas'),suma(l,'buenas'),suma(l,'malas'),'']].map(f=>f.map(v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[;"\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v}).join(';')).join('\r\n');
 function envio(){
  for(const i of['tel','cor'])if($('f'+i).value!==$(i).value)$('f'+i).value=$(i).value;
  const l=visibles();$('msg').textContent=enlaces(l,['wa','ma','ou','gm']);
@@ -372,9 +372,9 @@ async function porCorreo(l,data){ // true si el correo salió con el Excel adjun
 }
 async function excel(l,modo){
  const X=window.XLSX;if(!X)return aviso('El Excel aún está cargando. Intenta en unos segundos.');
- const T=l.length,h=X.utils.aoa_to_sheet([['Fecha','Turno','Auxiliar','Código','Descripción','Tipo','Unid. por caja SAP','Cajas SAP dañadas','Unidades esperadas','Unidades buenas','Unidades malas','Diferencia','Motivo','Registrado'],...l.map((r,i)=>[fecha(fdia(r)),r.turno||'',r.resp,r.cod,r.des,r.tipo,r.uxc,r.cajas,{t:'n',v:r.uxc*r.cajas,f:`G${i+2}*H${i+2}`},r.buenas,r.malas,{t:'n',v:r.buenas+r.malas-r.uxc*r.cajas,f:`J${i+2}+K${i+2}-I${i+2}`},r.obs,fecha(iso(new Date(r.ts)))+' '+hora(r.ts)]),['TOTAL','','','','','','',...['H','I','J','K','L'].map((c,i)=>({t:'n',v:[suma(l,'cajas'),l.reduce((a,r)=>a+r.uxc*r.cajas,0),suma(l,'buenas'),suma(l,'malas'),0][i],f:`SUM(${c}2:${c}${T+1})`}))]]);
+ const T=l.length,h=X.utils.aoa_to_sheet([['Fecha','Turno','Auxiliar','Código','Descripción','Tipo','Unid. por caja','Cajas dañadas','Unidades esperadas','Unidades buenas','Unidades malas','Diferencia','Motivo','Registrado'],...l.map((r,i)=>[fecha(fdia(r)),r.turno||'',r.resp,r.cod,r.des,r.tipo,r.uxc,r.cajas,{t:'n',v:r.uxc*r.cajas,f:`G${i+2}*H${i+2}`},r.buenas,r.malas,{t:'n',v:r.buenas+r.malas-r.uxc*r.cajas,f:`J${i+2}+K${i+2}-I${i+2}`},r.obs,fecha(iso(new Date(r.ts)))+' '+hora(r.ts)]),['TOTAL','','','','','','',...['H','I','J','K','L'].map((c,i)=>({t:'n',v:[suma(l,'cajas'),l.reduce((a,r)=>a+r.uxc*r.cajas,0),suma(l,'buenas'),suma(l,'malas'),0][i],f:`SUM(${c}2:${c}${T+1})`}))]]);
  h['!cols']=[11,10,22,9,42,10,17,18,18,15,14,10,34,17].map(wch=>({wch}));h['!autofilter']={ref:`A1:N${T+1}`};
- const g=agrupar(l),h2=X.utils.aoa_to_sheet([['Código','Descripción','Cajas SAP dañadas','Unidades buenas','Unidades malas'],...g.map(x=>[x.cod,x.des,x.cajas,x.buenas,x.malas])]);h2['!cols']=[9,42,18,15,14].map(wch=>({wch}));
+ const g=agrupar(l),h2=X.utils.aoa_to_sheet([['Código','Descripción','Cajas dañadas','Unidades buenas','Unidades malas'],...g.map(x=>[x.cod,x.des,x.cajas,x.buenas,x.malas])]);h2['!cols']=[9,42,18,15,14].map(wch=>({wch}));
  for(const[o,u]of[[h,T+1],[h2,0]])for(const k in o){if(k[0]==='!')continue;const f=+k.replace(/\D/g,'');o[k].s=f===1||f===u+1&&u?{font:{bold:true,color:{rgb:'FFE600'}},fill:{fgColor:{rgb:'111111'}},alignment:{vertical:'center',wrapText:f===1}}:{border:{bottom:{style:'thin',color:{rgb:'CCCCCC'}}}}}
  h['!rows']=h2['!rows']=[{hpt:32}];
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,h,'Detalle');X.utils.book_append_sheet(wb,h2,'Resumen por SKU');
