@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotura Mercados</title><meta name="robots" content="noindex">
+<meta name="claude:search" content="Aplicación para reportar roturas de bodega. El auxiliar pone su nombre, turno y fecha, busca un SKU por código o descripción, escribe cajas SAP dañadas, unidades buenas y malas, y la página comprueba que cuadre y suma cada fila a una tabla compacta de hasta 100 SKU. El reporte se descarga en Excel o se envía por WhatsApp o correo. Negro opaco con amarillo eléctrico, con tarjetas en relieve. También: control de mermas, averías, daños de inventario.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--ama:#ffe600;--luz:0 0 14px #ffe60066;--bg:#0d0d0d;--top:#050505;--pan:#222;--field:#0a0a0a;--rel:inset 0 1px 0 #ffffff1c,inset 0 -2px 0 #00000047,0 3px 8px #00000059;--hun:inset 0 2px 5px #000000a6,0 1px 0 #ffffff1a;--ink:#f3f1ea;--soft:#b8b5ab;--line:#4a4a4a;--foco:#ffe600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:28px}p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--top);border-bottom:3px solid var(--ama);box-shadow:0 0 22px #ffe60059;position:relative;padding-top:10px}
+header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:.95;text-transform:uppercase}h1{color:var(--ama);text-shadow:0 0 22px #ffe60073}#est{font-size:14px;margin:5px 0 9px}
+nav{display:flex;gap:6px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:18px;padding:10px 20px;min-height:48px;border-radius:10px 10px 0 0;background:none;border:1px solid transparent;border-bottom:0}
+nav a[aria-current]{background:var(--ama);color:#111}
+nav b{background:var(--ama);color:#111;border-radius:20px;padding:1px 9px;margin-left:6px;font-size:15px}nav [aria-current] b{background:#111;color:var(--ama)}
+main{max-width:1240px;margin:auto;padding:14px max(16px,3vw) 28px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}main[hidden]{display:none}
+#f{display:grid;gap:10px}
+.quien{display:grid;grid-template-columns:minmax(0,2fr) 170px minmax(110px,1fr);gap:10px}
+.fila{display:grid;grid-template-columns:minmax(0,2.4fr) 84px 84px 84px minmax(0,1.5fr) auto auto;gap:8px;align-items:end;background:#1f1f1f;border:1.5px solid var(--ama);border-radius:10px;padding:10px;box-shadow:var(--rel)}
+.nu{text-align:center;font-weight:600;font-size:19px!important;color:var(--ama)!important;padding-inline:4px!important}
+.hoja{max-height:56vh;overflow:auto;border:1px solid #ffe60059;border-radius:10px;background:#181818}
+#rep{border-collapse:separate;border-spacing:0;font-size:15px}
+#rep th,#rep td{padding:4px 8px;border-bottom:1px solid #333}
+#rep thead th{position:sticky;top:0;background:var(--ama);color:#111;z-index:1;padding-block:7px}
+#rep tfoot th{position:sticky;bottom:0;background:#2b2b2b;color:var(--ama);border-top:2px solid var(--ama);border-bottom:0;padding-block:8px;font-size:17px}
+#rep tbody tr:nth-child(even){background:#202020}#rep tbody tr.ed{background:#4a4400}
+#rep td:last-child{white-space:nowrap;text-align:right}#rep td button{min-height:36px;padding:2px 7px;font-size:14px}
+#rep .ix{color:var(--soft);width:44px}#rep thead .ix{color:#111}#rep .va{color:var(--soft);text-align:center;padding:22px 10px}
+#rep small{display:none;color:var(--soft)}
+.xl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.env2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jun{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.lk{border:0;background:none;box-shadow:none;min-height:0;padding:0;color:var(--foco);text-decoration:underline;font-weight:400}
+label,.l{display:block;font-weight:600;margin-bottom:3px;font-size:15px}
+label small,.l small{font-weight:400;color:var(--soft);font-size:14px}
+input,select,textarea,button,.b{font:inherit;color:inherit;min-height:46px;border-radius:8px}
+input,select,textarea{width:100%;background:var(--field);border:1.5px solid var(--line);padding:9px 12px;box-shadow:var(--hun)}
+input:focus,textarea:focus,select:focus{border-color:var(--foco);box-shadow:var(--luz)}
+textarea{display:block;resize:vertical}
+button,.b{cursor:pointer;border:1px solid #5a5a5a;background:#333;box-shadow:var(--rel);padding:9px 16px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;transition:transform .12s,background .12s}
+button:active:not(:disabled),.b:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+button:hover:not(:disabled),.b:hover{filter:brightness(1.12)}
+button:active:not(:disabled),.b:active{box-shadow:var(--hun)}
+.p{background:var(--ama);border-color:var(--ama);color:#111}
+#ok:not(:disabled){box-shadow:var(--luz),var(--rel);background:var(--ama);border-color:var(--ama);color:#111}
+button:disabled,.b[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:3px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.seg label{margin:0;position:relative}
+.seg input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
+.seg input:checked+span{background:var(--ama);border-color:var(--ama);color:#111;font-weight:600;box-shadow:var(--rel)}
+.seg input:focus-visible+span{outline:3px solid var(--foco);outline-offset:2px}
+.s{position:relative}#q{border-color:var(--foco)}
+#lista{box-shadow:0 10px 24px #000000a6;position:absolute;z-index:5;inset-inline:0;top:100%;margin:4px 0 0;padding:0;list-style:none;max-height:320px;overflow:auto;background:var(--pan);border:1.5px solid var(--foco);border-radius:8px}
+#lista li{padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:62px 1fr;gap:10px;border-bottom:1px solid var(--line)}
+#lista li[aria-selected=true],#lista li:hover{background:var(--ama);color:#111}
+#lista b{font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row .p{flex:1 1 220px}
+#fin{display:grid;gap:10px;background:#1f1f1f;border:1px solid #ffe60059;border-radius:10px;padding:12px}
+.env .p{background:var(--ama);border-color:var(--ama);color:#111}.t{color:var(--foco)}
+#ver{background:var(--field);box-shadow:var(--hun);border-radius:8px;padding:7px 12px;font-weight:600}
+#ver.mal{color:var(--ama);outline:2px solid var(--ama);outline-offset:-2px}#ver.ok{background:var(--ama);color:#111;box-shadow:var(--luz)}#ver.mal small{color:var(--ink)}
+#ver small{font-weight:400;font-size:14px;margin-left:8px}
+section{padding-block:28px 32px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}.top select{width:auto}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.tot div{padding:14px 18px;border-radius:10px;background:#262626;border-top:3px solid var(--ama);box-shadow:var(--rel)}
+.tot .big{color:var(--ama);font-size:46px;display:block;text-shadow:0 2px 4px #00000080}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+.num{text-align:right;font-variant-numeric:tabular-nums}.num+td:not(.num),.num+th:not(.num){padding-left:18px}
+td button{min-height:44px;padding:4px 10px;border-color:transparent;background:none;box-shadow:none;text-decoration:underline;color:var(--foco)}
+.red{color:var(--ama);font-weight:600}
+#vacio{padding:34px 0;color:var(--soft);font-size:18px}
+.env{background:var(--top);border-top:1px solid var(--line)}
+.env .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+
+pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink);border-radius:8px;padding:16px;font:15px/1.5 Barlow,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto}
+.f{display:grid;gap:16px;align-content:start}
+#av{box-shadow:0 8px 20px #000000a6;position:fixed;inset:auto 16px 16px;margin:auto;max-width:540px;background:#333;border:1px solid var(--ama);color:#fff;border-radius:10px;padding:10px 16px;min-height:60px;display:flex;gap:14px;align-items:center;justify-content:space-between;z-index:9;animation:sube .25s}
+#av.bien{background:var(--ama);color:#111}#av button{flex:none}
+@keyframes sube{from{transform:translateY(80px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+@media(max-width:680px){.env .g{grid-template-columns:minmax(0,1fr)}nav{width:100%}nav a{flex:1;text-align:center;padding-inline:8px}#est{margin-bottom:0}main{padding-inline:10px}.quien{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quien>:first-child{grid-column:1/-1}
+.fila{grid-template-columns:repeat(3,minmax(0,1fr))}.fila .s,.fila .mo{grid-column:1/-1}#ok{grid-column:span 2}
+#rep{font-size:14px}#rep th,#rep td{padding:4px 5px}#rep .ix,#rep .mt{display:none}#rep small{display:block}#rep td:last-child button{display:block;margin-left:auto}#rep tfoot th{font-size:15px}
+.env2{grid-template-columns:minmax(0,1fr)}
+.tot{grid-template-columns:1fr 1fr}.top select{flex:1}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:8em 1fr;border:0;padding:3px 0!important;text-align:left}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:400}.stack td button{padding-inline:0 14px}}
+</style></head><body>
+<header><div class="w"><div><h1>Rotura Mercados</h1><p id="est" role="status">Conectando…</p></div>
+<nav><a href="#registrar">Registrar</a><a href="#reporte">Reporte<b id="cta" hidden></b></a></nav></div></header>
+<main id="v1">
+<form id="f" autocomplete="off" novalidate>
+ <div class="quien"><div><label for="resp">Auxiliar que reporta</label><input id="resp" maxlength="80" placeholder="Nombre y apellido"></div>
+  <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+  <fieldset><legend>Turno</legend><div class="seg" id="turnos"></div></fieldset></div>
+ <div class="fila" id="nums">
+  <div class="s"><label for="q">SKU <small>código o descripción</small></label>
+  <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" placeholder="Ej.: 8391 o club 330">
+  <ul id="lista" role="listbox" aria-label="SKU encontrados" hidden></ul></div>
+  <div><label for="cajas">Cajas SAP</label><input id="cajas" class="nu" inputmode="numeric" maxlength="5"></div>
+  <div><label for="buenas">Buenas</label><input id="buenas" class="nu" inputmode="numeric" maxlength="6"></div>
+  <div><label for="malas">Malas</label><input id="malas" class="nu" inputmode="numeric" maxlength="6"></div>
+  <div class="mo"><label for="obs">Motivo <small>opcional</small></label><input id="obs" maxlength="300" placeholder="Por qué se rompió"></div>
+  <button class="p" id="ok">Agregar</button><button type="button" id="lim">Limpiar</button>
+ </div>
+ <p id="ver" role="status"></p>
+</form>
+<div class="hoja" tabindex="0" role="region" aria-label="SKU del reporte"><table id="rep"><thead><tr><th class="ix num">N.º</th><th>Código</th><th>Descripción</th><th class="num">Cajas</th><th class="num">Buenas</th><th class="num">Malas</th><th class="mt">Motivo</th><th></th></tr></thead><tbody id="rb"></tbody>
+<tfoot><tr><th class="ix"></th><th>Total</th><th id="rn"></th><th class="num" id="rc"></th><th class="num" id="rbu"></th><th class="num" id="rm"></th><th class="mt"></th><th></th></tr></tfoot></table></div>
+<div id="fin" hidden><div class="xl"><button class="p" id="fxl" type="button">Enviar en Excel</button><p id="fint"></p></div>
+ <div class="env2"><div><label for="ftel">WhatsApp <small>vacío para elegir contacto</small></label><div class="jun"><input id="ftel" type="tel" inputmode="tel" placeholder="09XXXXXXXX"><a class="b" id="fwa" target="_blank" rel="noopener">Enviar texto</a></div></div>
+ <div><label for="fcor">Correo</label><div class="jun"><input id="fcor" type="email" multiple placeholder="nombre@empresa.com"><a class="b" id="fma" target="_blank" rel="noopener">Enviar texto</a></div></div></div>
+ <p>¿No se abre el correo? <a class="t" id="fou" target="_blank" rel="noopener">Outlook web</a> o <a class="t" id="fgm" target="_blank" rel="noopener">Gmail</a>. <button type="button" class="lk" id="fcp">Copiar texto</button></p></div>
+</main>
+<div id="v2" hidden>
+<section class="w"><div class="top"><h2>Roturas registradas</h2><div class="row"><select id="per" aria-label="Período"><option value="hoy">Hoy</option><option value="ayer">Ayer</option><option value="7">Últimos 7 días</option><option value="mes">Este mes</option><option value="todo">Todas las fechas</option></select><select id="ft" aria-label="Turno"></select></div></div>
+<div class="tot" id="tot"></div><p id="vacio"></p>
+<table class="stack" id="tab"><thead><tr><th>Fecha y turno</th><th>SKU</th><th class="num">Cajas SAP</th><th class="num">Buenas</th><th class="num">Malas</th><th>Auxiliar</th><th></th></tr></thead><tbody id="tb"></tbody></table></section>
+<section class="env"><div class="w g"><div class="f"><h2>Enviar o descargar el reporte</h2>
+ <div><label for="tel">Número de WhatsApp <small>opcional; vacío para elegir el contacto</small></label><input id="tel" type="tel" inputmode="tel" placeholder="Ej.: 09XXXXXXXX"></div>
+ <a class="b p" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+ <div><label for="cor">Correo de destino <small>opcional; varios separados por coma</small></label><input id="cor" type="email" multiple placeholder="nombre@empresa.com"></div>
+ <a class="b" id="ma" target="_blank" rel="noopener">Enviar por correo</a>
+ <p>Si el correo no se abre, usa <a class="t" id="ou" target="_blank" rel="noopener">Outlook web</a> o <a class="t" id="gm" target="_blank" rel="noopener">Gmail</a>.</p>
+ <div class="row"><button id="xl">Descargar Excel</button><button id="cp">Copiar texto</button></div></div>
+ <div><p class="l">Así llega el mensaje</p><pre id="msg" tabindex="0"></pre></div></div></section></div>
+<div id="av" role="status" hidden><span id="avt"></span><button id="des" hidden>Deshacer</button></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" async></script>
+<script>{
+// [código, descripción, marca, unidades por caja SAP, tipo]
+const SKUS=[
+["19458", "JABA 1/1 UNIFIADA PT", "Jabas vacías", 1, "RB"],
+["19457", "JABA 1000 PT", "Jabas vacías", 1, "RB"],
+["19456", "JABA 330 PT", "Jabas vacías", 1, "RB"],
+["22784", "CERVEZA ARCHER 355ML X6UNID EC 2025", "Archer Lager", 6, "TÉRMICO"],
+["23604", "CERVEZA BUDWEISER 269X12UN TERMO MQ TT", "Budweiser", 12, "TÉRMICO"],
+["23048", "CERVEZA CLUB PLATINO 330CC RB X24UNID", "Club Platino", 24, "RB"],
+["17713", "CLUB PLATINO 330NR 6UN TERMO", "Club Platino", 6, "TÉRMICO"],
+["17117", "CLUB PLATINO 473CC NR 6UN TERMO", "Club Platino", 6, "TÉRMICO"],
+["12023", "CLUB PLATINO 550CC RB 12 JABA", "Club Platino", 12, "RB"],
+["16943", "CLUB PLATINO 850CC RB 12 JABA", "Club Platino", 12, "RB"],
+["12018", "CLUB PLATINO LATA 355CC NRB X6 TERMO", "Club Platino", 6, "TÉRMICO"],
+["23515", "CERVEZA CLUB CLASICA 550CC NR X12 KKAA", "Club Premium Clásica", 12, "TÉRMICO"],
+["8390", "CLUB 330CC NR 24 TERM VERDE", "Club Premium Clásica", 24, "TÉRMICO"],
+["8391", "CLUB 330CC NR 6 TERM VERDE", "Club Premium Clásica", 6, "TÉRMICO"],
+["8388", "CLUB 330CC RB 24 VERDE", "Club Premium Clásica", 24, "RB"],
+["8410", "CLUB 355CC NR 6 LATA TERMO VERDE", "Club Premium Clásica", 6, "TÉRMICO"],
+["8389", "CLUB 550CC RB 12 VERDE", "Club Premium Clásica", 12, "RB"],
+["15865", "CLUB 850CC RB CAJA X12", "Club Premium Clásica", 12, "RB"],
+["21953", "CLUB CLASICA 269CC NR 6 LATA", "Club Premium Clásica", 6, "TÉRMICO"],
+["16029", "CLUB CLASICA 269CC NRB X12 TERMO", "Club Premium Clásica", 12, "TÉRMICO"],
+["17115", "CLUB CLASICA 473CC NR 6UN TERMO", "Club Premium Clásica", 6, "TÉRMICO"],
+["11892", "CLUB VERDE 330CC NR 6 CARTON KKAA", "Club Premium Clásica", 6, "TÉRMICO"],
+["23276", "CAJA CORONA 269CC 4SIX PACKS KKAA", "Corona", 24, "TÉRMICO"],
+["22254", "CORONA CERO 330CC X 6UNI CO", "Corona Cero", 6, "TÉRMICO"],
+["22518", "CERVEZA CORONA 269CC X24U CAJA MQ", "Corona Extra", 24, "TÉRMICO"],
+["23834", "CERVEZA CORONA 600CC X12UN NR CAJA VTA", "Corona Extra", 12, "TÉRMICO"],
+["23730", "Cerveza Corona Cero 269cc x6un fajilla", "Corona Extra", 6, "TÉRMICO"],
+["23513", "CERVEZA CORONA EXTRA 269 X6UN VENTA", "Corona Extra", 6, "TÉRMICO"],
+["23607", "CERVEZA CORONA EXTRA 330CC X24UNID VTA", "Corona Extra", 24, "TÉRMICO"],
+["22642", "CERVEZA CORONA EXTRA 330CC X6U LOCAL MQ", "Corona Extra", 6, "TÉRMICO"],
+["23717", "CERVEZA CORONA EXTRA 330CC X6UNID VTA", "Corona Extra", 6, "TÉRMICO"],
+["23017", "CERVEZA CORONA EXTRA 473ML X6UNID MQ", "Corona Extra", 6, "TÉRMICO"],
+["23605", "CERVEZA CORONA EXTRA 270CC X24UNID VTA", "Coronita Extra", 24, "TÉRMICO"],
+["23438", "CERVEZA CORONITA 4X6 UNID", "Coronita Extra", 6, "TÉRMICO"],
+["15998", "CORONITA EXTRA 210 NR X6 CARTON IMP BAV", "Coronita Extra", 6, "TÉRMICO"],
+["23074", "CERVEZA IZI 550 RB X12 CBY", "Izzi", 12, "RB"],
+["23379", "CERVEZA IZI LATA 355CC X6UNID", "IZZI", 6, "TÉRMICO"],
+["21214", "MIKES 355CCX24 UNID IMP HARD LEMONADE", "Mikes", 24, "TÉRMICO"],
+["19405", "MODELO ESPECIAL 355NRBX6 CANAST", "Modelo", 6, "TÉRMICO"],
+["23531", "CERVEZA NUESTRA SIEMBRA 1LRB X12UN 2026", "Nuestra Siembra", 12, "RB"],
+["23530", "CERVEZA NUESTRA SIEMBRA 600RB X12U 2026", "Nuestra Siembra", 12, "RB"],
+["23532", "CERVEZA NUESTRA SIEMBRA LATA 473X6U 2026", "Nuestra Siembra", 6, "TÉRMICO"],
+["14956", "NUESTRA SIEMBRA 473 NRB X 6 TERMO", "Nuestra Siembra", 6, "TÉRMICO"],
+["17215", "NUESTRA SIEMBRA INTI 550CC 12UN JABA", "Nuestra Siembra Inti", 12, "RB"],
+["13505", "NUTRIMALTA 330CC RB X24 JABA", "Nutrimalta", 24, "RB"],
+["13504", "NUTRIMALTA 550CC RB X12 JABA.", "Nutrimalta", 12, "RB"],
+["8431", "PILSENER 1000 CC RB 12.", "Pilsener", 12, "RB"],
+["8455", "PILSENER 269CC NR 12 LTA", "Pilsener", 12, "TÉRMICO"],
+["8457", "PILSENER 269CC NR 6 LATA", "Pilsener", 6, "TÉRMICO"],
+["8387", "PILSENER 330CC RB 24.", "Pilsener", 24, "RB"],
+["8409", "PILSENER 355CC NR 6 LATA TERMO", "Pilsener", 6, "TÉRMICO"],
+["8433", "PILSENER 473CC NR 6 LATA TERMO", "Pilsener", 6, "TÉRMICO"],
+["8384", "PILSENER 50LT RB BARRIL", "Pilsener", 1, "RB"],
+["8386", "PILSENER 600CC RB 12.", "Pilsener", 12, "RB"],
+["20031", "PILSENER 330X6 NR ALIG", "Pilsener Aligerada", 6, "TÉRMICO"],
+["23068", "CERVEZA PILSENER LIGHT 1LRB RENOVATION", "Pilsener Light", 12, "RB"],
+["23071", "CERVEZA PILSENER LIGHT 269X6 RENOVATION", "Pilsener Light", 6, "TÉRMICO"],
+["23069", "CERVEZA PILSENER LIGHT 330RB RENOVATIO", "Pilsener Light", 24, "RB"],
+["23072", "CERVEZA PILSENER LIGHT 355X6 RENOVATION", "Pilsener Light", 6, "TÉRMICO"],
+["23734", "Cerveza Pilsener Light 355x6fajilla vta", "Pilsener Light", 6, "TÉRMICO"],
+["23070", "CERVEZA PILSENER LIGHT 473X6 RENOVATION", "Pilsener Light", 6, "TÉRMICO"],
+["23067", "CERVEZA PILSENER LIGHT 550RB RENOVATION", "Pilsener Light", 12, "RB"],
+["9081", "PILSENER LIGHT 1000 CC RB 12", "Pilsener Light", 12, "RB"],
+["8405", "PILSENER LIGHT 355CC NR 6 LATA TERMO", "Pilsener Light", 6, "TÉRMICO"],
+["8400", "PILSENER LIGHT 550 RB 12 JABA UNIFICADA.", "Pilsener Light", 12, "RB"],
+["9005", "PONY MALTA 1000 NR 6 PVP TRADICIONAL", "Pony Malta", 6, "TÉRMICO"],
+["8998", "PONY MALTA 200 NR 24 PVP TRADICIONAL", "Pony Malta", 24, "TÉRMICO"],
+["9000", "PONY MALTA 330 NR 24 PVP TRADICIONAL", "Pony Malta", 24, "TÉRMICO"],
+["15029", "PONY MALTA 550RB X12 JABA", "Pony Malta", 12, "RB"],
+["19751", "PONY MALTA RB 330X24", "Pony Malta", 24, "RB"],
+["9457", "STELLA ARTOIS 12LT NRB BARRIL", "Stella Artois", 1, "TÉRMICO"],
+["9271", "STELLA ARTOIS 330CC NR 6 CANASTILLA", "Stella Artois", 6, "TÉRMICO"]
+];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const uds=n=>n+(n===1?' unidad':' unidades'),cjs=n=>n+(n===1?' caja SAP':' cajas SAP');
+const mem={get(k){try{return localStorage.getItem('roturas.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('roturas.'+k,v);return true}catch{return false}}};
+const local=()=>{try{return JSON.parse(mem.get('datos'))||[]}catch{return[]}};
+const TURNOS=['Mañana']; // por ahora solo este; Tarde y Velada se agregan aquí
+const MAX=100,XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+let fijada=false,sku=null,edit=null,db=null,modo='espera',regs=[],hits=[],act=0,undo=null,avT,bajar=null,soltar=null;
+
+$('turnos').innerHTML=TURNOS.map((t,i)=>`<label><input type="radio" name="turno" id="t${i}" value="${t}" ${TURNOS.length===1?"checked":""}><span>${t}</span></label>`).join('');
+$('ft').innerHTML='<option value="">Todos los turnos</option>'+TURNOS.map(t=>`<option>${t}</option>`).join('');
+$('ft').hidden=TURNOS.length===1;
+const turno=()=>document.querySelector('[name=turno]:checked')?.value||'',ponTurno=t=>document.querySelectorAll('[name=turno]').forEach(e=>e.checked=TURNOS.length===1||e.value===t);
+// Fecha local AAAA-MM-DD. Si nadie la cambia, siempre es la de hoy
+const dia=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const alDia=()=>{$('fecha').max=dia();if(!fijada)$('fecha').value=dia()};
+$('fecha').onchange=()=>{fijada=$('fecha').value!==dia();alDia()};
+const val=i=>/^\d+$/.test($(i).value)?+$(i).value:null;
+
+// Comprobación: buenas + malas = cajas x unidades por caja
+function revisar(){
+ if(!sku)return{t:'Busca el SKU',s:'Luego escribe cajas, buenas y malas, y pulsa Enter para agregarlo.'};
+ const c=val('cajas'),b=val('buenas'),m=val('malas'),u=sku[3];
+ if(!c)return{t:'Ingresa las cajas SAP dañadas',s:`Cada caja trae ${uds(u)}.`};
+ const T=c*u,sum=(b||0)+(m||0),r={T,b:b||0,m:m||0},cuenta=`${cjs(c)} × ${u} = ${uds(T)}`;
+ if(sum>T)return{...r,c:'mal',t:`No cuadra: ${sum-T===1?'sobra':'sobran'} ${uds(sum-T)}`,s:`${cuenta}. Contaste ${sum}.`};
+ if(b===null&&m===null)return{...r,t:`Son ${uds(T)}: escribe buenas y malas`,s:cuenta+'.'};
+ if(sum<T)return{...r,c:'mal',t:`No cuadra: ${T-sum===1?'falta':'faltan'} ${uds(T-sum)}`,s:`${cuenta}. Llevas ${sum}.`};
+ if(!m)return{...r,c:'mal',t:'No hay unidades malas',s:'Una rotura necesita al menos 1 unidad mala.'};
+ return{...r,ok:1,c:'ok',t:`Cuadra: ${r.b} buenas + ${r.m} malas = ${T}`,s:cuenta+'.'};
+}
+function pintar(){
+ const r=revisar();
+ $('ver').className=r.c||'';$('ver').innerHTML=`${esc(r.t)}<small>${esc(r.s)}</small>`;
+ $('ok').disabled=!r.ok||modo==='espera';document.querySelectorAll('#rb tr').forEach(t=>t.classList.toggle('ed',!!edit&&t.dataset.id===edit.id));$('ok').textContent=edit?'Guardar':'Agregar';$('lim').textContent=edit?'Cancelar':'Limpiar';
+}
+
+// Buscador
+function buscar(){
+ const w=norm($('q').value).split(/\s+/).filter(Boolean),c=w.join('');
+ hits=SKUS.filter(s=>{const h=norm(s.slice(0,3).join(' '));return w.every(t=>h.includes(t))}).sort((a,b)=>(b[0]===c)-(a[0]===c)||b[0].startsWith(c)-a[0].startsWith(c));act=0;
+ $('lista').innerHTML=hits.length?hits.map((s,i)=>`<li role="option" id="o${i}" data-i="${i}" aria-selected="${!i}"><b>${s[0]}</b><span>${esc(s[1])}</span></li>`).join(''):'<li><span></span><span>No hay SKU con ese código o descripción</span></li>';
+ abrir(true);
+}
+function abrir(v){$('lista').hidden=!v;$('q').setAttribute('aria-expanded',v);if(v&&hits.length)$('q').setAttribute('aria-activedescendant','o'+act);else $('q').removeAttribute('aria-activedescendant')}
+function elegir(s){sku=s;$('q').value=s[0]+' · '+s[1];abrir(false);pintar();$('cajas').focus();$('cajas').select()}
+$('q').oninput=()=>{sku=null;buscar();pintar()};
+$('q').onfocus=()=>{if(sku)$('q').select();else if($('q').value)buscar()};
+$('q').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('q'))abrir(false)},150);
+$('q').onkeydown=e=>{
+ if(e.key==='Escape')abrir(false);
+ if(e.key==='Enter'){e.preventDefault();if(!$('lista').hidden&&hits[act])elegir(hits[act])}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if($('lista').hidden)buscar();if(!hits.length)return;$('o'+act)?.setAttribute('aria-selected',false);act=(act+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;$('o'+act).setAttribute('aria-selected',true);$('o'+act).scrollIntoView({block:'nearest'});abrir(true)}
+};
+$('lista').onmousedown=e=>{e.preventDefault();const l=e.target.closest('[data-i]');if(l)elegir(hits[l.dataset.i])};
+$('f').addEventListener('keydown',e=>{ // Enter pasa al campo siguiente hasta que la fila cuadra
+ const o=['cajas','buenas','malas','obs'],i=o.indexOf(e.target.id);if(e.key!=='Enter'||i<0||!$('ok').disabled)return;e.preventDefault();if(o[i+1])$(o[i+1]).focus()});
+$('nums').oninput=e=>{if(!e.target.classList.contains('nu'))return;e.target.value=e.target.value.replace(/\D/g,'');pintar()};
+
+function limpiar(){if(edit){fijada=false;ponTurno('')}sku=edit=null;alDia();for(const i of['q','cajas','buenas','malas','obs'])$(i).value='';pintar()}
+$('lim').onclick=limpiar;
+function aviso(t,fn,bien){clearTimeout(avT);$('av').className=bien?'bien':'';$('avt').textContent=t;undo=fn||null;$('des').hidden=!fn;$('av').hidden=false;avT=setTimeout(()=>$('av').hidden=true,fn?9000:5000)}
+$('des').onclick=async()=>{const u=undo;$('av').hidden=true;if(u)await u()};
+
+// Guardado: en la cuenta (db); si no está disponible, en este equipo
+const enMemoria=l=>{regs=l;const ok=mem.set('datos',JSON.stringify(l));$('est').textContent=ok?'Registros guardados en este equipo':'Envía tu reporte antes de cerrar: este equipo no guarda los registros';tabla()};
+// Quien abre el enlace sin permiso de guardar en la cuenta sigue trabajando en su equipo
+async function guardar(enCuenta,enEste){if(db)try{return await enCuenta()}catch(e){if(e?.code!=='invalid_argument')throw e;soltar?.();db=null;enEquipo()}enEste()}
+const poner=r=>guardar(()=>{const{id,...d}=r;return db.doc('roturas/'+id).set(d)},()=>enMemoria([...regs.filter(x=>x.id!==r.id),r]));
+const quitar=id=>guardar(()=>db.doc('roturas/'+id).delete(),()=>enMemoria(regs.filter(x=>x.id!==id)));
+const fallo=e=>aviso(e?.code==='quota_exceeded'?'No se guardó: el almacenamiento está lleno.':'No se guardó. Revisa la conexión e intenta otra vez.');
+$('f').onsubmit=async e=>{
+ e.preventDefault();if($('ok').disabled)return;const r=revisar();if(!r.ok)return;
+ alDia();
+ if(!$('resp').value.trim()){aviso('Escribe el nombre del auxiliar que reporta.');$('resp').focus();return}
+ if(!turno()){aviso('Elige el turno.');$('t0').focus();return}
+ if(!$('fecha').value||$('fecha').value>dia()){aviso('Revisa la fecha: no puede estar vacía ni ser futura.');$('fecha').focus();return}
+ if(!edit&&mios().length>=MAX){aviso(`Este reporte ya tiene ${MAX} SKU, que es el máximo. Envíalo y empieza otro.`);return}
+ const n=Date.now(),reg={id:edit?.id||'r'+n+Math.random().toString(36).slice(2,7),ts:edit?.ts||n,cod:sku[0],des:sku[1],uxc:sku[3],tipo:sku[4],cajas:val('cajas'),buenas:r.b,malas:r.m,resp:$('resp').value.trim(),turno:turno(),fec:$('fecha').value,obs:$('obs').value.trim()};
+ // La fila se limpia al instante para seguir escribiendo; si el guardado falla, se devuelve lo escrito
+ const cambio=!!edit,copia={sku,edit,v:Object.fromEntries(['q','cajas','buenas','malas','obs'].map(i=>[i,$(i).value]))};
+ limpiar();$('q').focus();
+ try{await poner(reg);aviso(`${reg.cod} ${cambio?'actualizado':'agregado'}. Van ${mios().length} de ${MAX}.`,null,1)}
+ catch(x){if(!sku&&!$('q').value){sku=copia.sku;edit=copia.edit;for(const k in copia.v)$(k).value=copia.v[k];pintar()}fallo(x)}
+};
+
+// Registros del período
+const p2=n=>String(n).padStart(2,'0');
+function iso(d){return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`}
+const fdia=r=>/^\d{4}-\d\d-\d\d$/.test(r.fec)?r.fec:iso(new Date(r.ts)); // registros antiguos no traen fecha propia
+const fecha=f=>f.split('-').reverse().join('/'),hora=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const visibles=()=>{const p=$('per').value,t=$('ft').value,[a,z]={hoy:[dia(),dia()],ayer:[dia(-1),dia(-1)],7:[dia(-6),dia()],mes:[dia().slice(0,8)+'01',dia()]}[p]||['','9'];return regs.filter(r=>fdia(r)>=a&&fdia(r)<=z&&(!t||r.turno===t)).sort((a,b)=>fdia(b).localeCompare(fdia(a))||b.ts-a.ts)};
+const suma=(l,k)=>l.reduce((a,r)=>a+(+r[k]||0),0);
+const agrupar=l=>{const g={};for(const r of l){const x=g[r.cod]||=({cod:r.cod,des:r.des,cajas:0,buenas:0,malas:0,mot:[]});const o=String(r.obs||'').replace(/\s+/g,' ').trim();if(o&&!x.mot.includes(o))x.mot.push(o);for(const k of['cajas','buenas','malas'])x[k]+=+r[k]||0}return Object.values(g)};
+const rango=l=>{const t=l.map(fdia).sort(),a=fecha(t[0]),b=fecha(t.at(-1));return a===b?a:a+' al '+b};
+const unicos=(l,k)=>[...new Set(l.map(r=>r[k]).filter(Boolean))].join(', ')||'sin dato';
+function texto(l,corto){
+ if(!l.length)return'Aún no hay roturas en este período.';
+ const C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas');
+ return`*REPORTE DE ROTURA MERCADOS - CD PIFO*\nFecha: ${rango(l)}\nTurno: ${unicos(l,'turno')}\nAuxiliar: ${unicos(l,'resp')}\n\n`+(corto?`${agrupar(l).length} SKU. ${bajar?'El detalle va en el Excel adjunto.':'El detalle va aparte.'}`:agrupar(l).map(g=>`*${g.cod}* ${g.des}\nCajas SAP: ${g.cajas} | Buenas: ${g.buenas} | Malas: ${g.malas}${g.mot.length?'\nMotivo: '+g.mot.join('; '):''}`).join(agrupar(l).length>12?'\n':'\n\n'))+`\n\n*TOTAL*\nCajas SAP dañadas: ${C}\nUnidades buenas: ${B}\nUnidades malas: ${M}\nVerificado: ${B} + ${M} = ${B+M} unidades`;
+}
+function tabla(){
+ const hoy=regs.filter(r=>fdia(r)===dia()).length;$('cta').hidden=!hoy;$('cta').textContent=hoy;
+ const l=visibles(),C=suma(l,'cajas'),B=suma(l,'buenas'),M=suma(l,'malas');
+ $('tot').innerHTML=[[l.length,'registros'],[C,'cajas SAP dañadas'],[B,'unidades buenas'],[M,'unidades malas']].map(([n,t])=>`<div><span class="big">${n}</span>${t}</div>`).join('');
+ $('tab').hidden=!l.length;$('vacio').hidden=!!l.length;$('vacio').textContent=modo==='espera'?'Cargando registros…':'Aún no hay roturas en este período. La primera que guardes aparecerá aquí.';
+ $('tb').innerHTML=l.map(r=>`<tr><td data-l="Fecha y turno">${fecha(fdia(r))} ${esc(r.turno)}</td><td data-l="SKU"><span><b>${esc(r.cod)}</b> ${esc(r.des)}${r.obs?`<br>Motivo: ${esc(r.obs)}`:''}</span></td><td class="num" data-l="Cajas SAP">${esc(r.cajas)}</td><td class="num" data-l="Buenas">${esc(r.buenas)}</td><td class="num red" data-l="Malas">${esc(r.malas)}</td><td data-l="Auxiliar">${esc(r.resp)}</td><td data-l=""><span><button data-e="${esc(r.id)}">Editar</button><button data-x="${esc(r.id)}">Borrar</button></span></td></tr>`).join('');
+ envio();
+}
+$('per').onchange=$('ft').onchange=tabla;
+$('tb').onclick=$('rb').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;const r=regs.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
+ if(b.dataset.x){try{await quitar(r.id);if(edit?.id===r.id)limpiar();aviso('Registro '+r.cod+' borrado.',()=>poner(r).catch(fallo))}catch(x){fallo(x)}return}
+ edit={id:r.id,ts:r.ts};fijada=true;$('fecha').value=fdia(r);ponTurno(r.turno);sku=SKUS.find(s=>s[0]===r.cod)||[r.cod,r.des,'',r.uxc,r.tipo];$('q').value=sku[0]+' · '+sku[1];for(const k of['cajas','buenas','malas','obs','resp'])$(k).value=r[k]??'';
+ pintar();location.hash='registrar';ver();$('cajas').focus();$('cajas').select();
+};
+
+// Envío
+function enlaces(l,ids){
+ const E=encodeURIComponent,t=texto(l),corto=l.length?texto(l,true):t,plano=(max,f=x=>x)=>{const p=f(t.replaceAll('*',''));return E(p).length<=max?E(p):E(f(corto.replaceAll('*','')))},as=l.length?'Rotura Mercados CD Pifo '+rango(l):'';
+ let n=$('tel').value.replace(/\D/g,'').replace(/^00/,'');if(/^0\d{9}$/.test(n))n='593'+n.slice(1);
+ const a=$('cor').value.split(/[,;]/).map(s=>s.trim()).filter(Boolean).join(',');
+ const L=[`https://wa.me/${n}?text=${E(t).length<=12000?E(t):E(corto)}`,`mailto:${E(a).replace(/%2C/g,',').replace(/%40/g,'@')}?subject=${E(as)}&body=${plano(1700,x=>x.replace(/\n/g,'\r\n'))}`,`https://outlook.live.com/mail/0/deeplink/compose?to=${E(a)}&subject=${E(as)}&body=${plano(6000)}`,`https://mail.google.com/mail/?view=cm&fs=1&to=${E(a)}&su=${E(as)}&body=${plano(6000)}`];
+ ids.forEach((k,i)=>{if(l.length){$(k).href=L[i];$(k).removeAttribute('aria-disabled')}else{$(k).removeAttribute('href');$(k).setAttribute('aria-disabled',true)}});
+ return t;
+}
+// Lo que este auxiliar lleva en el turno y la fecha elegidos, en el orden en que lo agregó
+const mios=()=>{const yo=norm($('resp').value.trim());return regs.filter(r=>fdia(r)===$('fecha').value&&r.turno===turno()&&norm(r.resp||'')===yo).sort((a,b)=>a.ts-b.ts)};
+// Fuera de claude.ai, el celular puede pasar el archivo directo a WhatsApp o al correo
+const comparte=()=>{try{return!window.claude&&/Android|iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[new File(['x'],'a.xlsx',{type:XL})]})}catch{return false}};
+function envio(){
+ for(const i of['tel','cor'])if($('f'+i).value!==$(i).value)$('f'+i).value=$(i).value;
+ const l=visibles();$('msg').textContent=enlaces(l,['wa','ma','ou','gm']);
+ $('cp').disabled=$('xl').disabled=!l.length;$('xl').hidden=!bajar;
+ const mio=mios(),n=mio.length,C=suma(mio,'cajas'),B=suma(mio,'buenas'),M=suma(mio,'malas');
+ $('rb').innerHTML=n?mio.map((r,i)=>`<tr data-id="${esc(r.id)}"${edit?.id===r.id?' class="ed"':''}><td class="ix num">${i+1}</td><td><b>${esc(r.cod)}</b></td><td>${esc(r.des)}${r.obs?`<small>${esc(r.obs)}</small>`:''}</td><td class="num">${esc(r.cajas)}</td><td class="num">${esc(r.buenas)}</td><td class="num">${esc(r.malas)}</td><td class="mt">${esc(r.obs)}</td><td><button type="button" data-e="${esc(r.id)}">Editar</button><button type="button" data-x="${esc(r.id)}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="8" class="va">Agrega el primer SKU. Cada uno se suma aquí.</td></tr>';
+ $('rn').textContent=`${n} de ${MAX} SKU`;$('rc').textContent=C;$('rbu').textContent=B;$('rm').textContent=M;
+ $('fin').hidden=!n;if(n)enlaces(mio,['fwa','fma','fou','fgm']);
+ $('fxl').hidden=!bajar;$('fint').textContent=bajar?(comparte()?'Elige WhatsApp o correo y el archivo va adjunto.':'Se descarga el archivo; luego adjúntalo en WhatsApp o en el correo.'):'Desde este enlace se envía como texto. Para el Excel, abre la app desde el archivo.';
+}
+$('f').addEventListener('change',envio);
+for(const i of['tel','cor'])$('f'+i).addEventListener('input',()=>{$(i).value=$('f'+i).value;mem.set(i,$(i).value);envio()});
+for(const i of['tel','cor','resp']){$(i).value=mem.get(i)||'';$(i).addEventListener('input',()=>{mem.set(i,$(i).value);envio()})}
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);aviso('Texto copiado.')}catch{const s=getSelection();s.selectAllChildren($('msg'));aviso('Texto seleccionado: cópialo con Ctrl+C.')}};
+$('fcp').onclick=async()=>{try{await navigator.clipboard.writeText(texto(mios()));aviso('Texto copiado.')}catch{aviso('No se pudo copiar. Usa Copiar texto en la pestaña Reporte.')}};
+$('xl').onclick=()=>excel(visibles());$('fxl').onclick=()=>excel(mios());
+async function excel(l){
+ const X=window.XLSX;if(!X)return aviso('El Excel aún está cargando. Intenta en unos segundos.');
+ const T=l.length,h=X.utils.aoa_to_sheet([['Fecha','Turno','Auxiliar','Código','Descripción','Tipo','Unid. por caja SAP','Cajas SAP dañadas','Unidades esperadas','Unidades buenas','Unidades malas','Diferencia','Motivo','Registrado'],...l.map((r,i)=>[fecha(fdia(r)),r.turno||'',r.resp,r.cod,r.des,r.tipo,r.uxc,r.cajas,{t:'n',v:r.uxc*r.cajas,f:`G${i+2}*H${i+2}`},r.buenas,r.malas,{t:'n',v:r.buenas+r.malas-r.uxc*r.cajas,f:`J${i+2}+K${i+2}-I${i+2}`},r.obs,fecha(iso(new Date(r.ts)))+' '+hora(r.ts)]),['TOTAL','','','','','','',...['H','I','J','K','L'].map((c,i)=>({t:'n',v:[suma(l,'cajas'),l.reduce((a,r)=>a+r.uxc*r.cajas,0),suma(l,'buenas'),suma(l,'malas'),0][i],f:`SUM(${c}2:${c}${T+1})`}))]]);
+ h['!cols']=[11,10,22,9,42,10,17,18,18,15,14,10,34,17].map(wch=>({wch}));h['!autofilter']={ref:`A1:N${T+1}`};
+ const g=agrupar(l),h2=X.utils.aoa_to_sheet([['Código','Descripción','Cajas SAP dañadas','Unidades buenas','Unidades malas'],...g.map(x=>[x.cod,x.des,x.cajas,x.buenas,x.malas])]);h2['!cols']=[9,42,18,15,14].map(wch=>({wch}));
+ for(const[o,u]of[[h,T+1],[h2,0]])for(const k in o){if(k[0]==='!')continue;const f=+k.replace(/\D/g,'');o[k].s=f===1||f===u+1&&u?{font:{bold:true,color:{rgb:'FFE600'}},fill:{fgColor:{rgb:'111111'}},alignment:{vertical:'center',wrapText:f===1}}:{border:{bottom:{style:'thin',color:{rgb:'CCCCCC'}}}}}
+ h['!rows']=h2['!rows']=[{hpt:32}];
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,h,'Detalle');X.utils.book_append_sheet(wb,h2,'Resumen por SKU');
+ const name=`Rotura Mercados CD Pifo ${rango(l).replaceAll('/','-')}.xlsx`,data=X.write(wb,{type:'array',bookType:'xlsx'});
+  if(comparte())try{await navigator.share({files:[new File([data],name,{type:XL})],title:'Rotura Mercados'});return}catch(e){if(e?.name==='AbortError')return}
+  try{await bajar.save({filename:name,data});aviso('Excel descargado. Adjúntalo en WhatsApp o en el correo.',null,1)}catch(e){if(e?.code!=='declined')aviso('No se pudo descargar. Intenta otra vez.')}
+};
+
+// Lo escrito se conserva si la página se actualiza
+const estado=()=>({cod:sku?.[0],edit,turno:turno(),fijada,v:Object.fromEntries(['q','cajas','buenas','malas','obs','resp','tel','cor','per','ft','fecha'].map(i=>[i,$(i).value]))});
+function ver(){const v=location.hash==='#reporte';$('v1').hidden=v;$('v2').hidden=!v;document.querySelectorAll('nav a').forEach(a=>{if((a.hash==='#reporte')===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});alDia();if(v)tabla()}
+addEventListener('hashchange',()=>{ver();scrollTo(0,0)});ver();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){alDia();tabla()}});
+const hot=window.claude?.hot;
+hot?.snapshot?.(estado);
+function inicio(d){if(d?.v){for(const k in d.v)if($(k))$(k).value=d.v[k];sku=SKUS.find(s=>s[0]===d.cod)||null;edit=d.edit||null;fijada=!!d.fijada;ponTurno(d.turno||'')}alDia();pintar();tabla()}
+if(hot?.ready)hot.ready(inicio);else inicio(hot?.data);
+
+function enEquipo(){modo='local';regs=local();$('est').textContent='Registros guardados en este equipo';pintar();tabla()}
+(async()=>{
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('downloads').then(d=>{bajar=d;if(!window.claude)bajar={save:async f=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data]));a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};envio()});
+ // Sin cuenta la respuesta puede tardar: a los 6 segundos se trabaja en el equipo
+ const lento=setTimeout(()=>{if(modo==='espera')enEquipo()},6000);
+ const d=await use('db');
+ if(!d){clearTimeout(lento);if(modo==='espera')enEquipo();return}
+ soltar=d.collection('roturas').orderBy('ts','desc').limit(1000).onSnapshot(async s=>{
+  if(s.metadata.fromCache&&modo!=='db')return;
+  const antes=modo,l=antes==='local'?regs:local();
+  regs=s.docs.map(x=>({...x.data(),id:x.id}));
+  if(antes!=='db'){clearTimeout(lento);db=d;modo='db';$('est').textContent='Registros guardados en tu cuenta';
+   if(l.length)try{for(const r of l)await poner(r);if(db)mem.set('datos','[]')}catch{}}
+  pintar();tabla();
+ },()=>{clearTimeout(lento);db=null;enEquipo()});
+})();
+}</script></body></html>
