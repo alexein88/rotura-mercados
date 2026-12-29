@@ -21,7 +21,7 @@ nav b{background:var(--ama);color:#111;border-radius:20px;padding:1px 9px;margin
 main{max-width:1240px;margin:auto;padding:14px max(16px,3vw) 28px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}main[hidden]{display:none}
 #f{display:grid;gap:10px}
 .quien{display:grid;grid-template-columns:minmax(0,2fr) 170px minmax(110px,1fr);gap:10px}
-.fila{display:grid;grid-template-columns:minmax(0,2.4fr) 84px 84px 84px minmax(0,1.5fr) auto auto;gap:8px;align-items:end;background:#1f1f1f;border:1.5px solid var(--ama);border-radius:10px;padding:10px;box-shadow:var(--rel)}
+.fila{display:grid;grid-template-columns:minmax(0,2.4fr) 84px 84px 84px 46px minmax(0,1.5fr) auto auto;gap:8px;align-items:end;background:#1f1f1f;border:1.5px solid var(--ama);border-radius:10px;padding:10px;box-shadow:var(--rel)}
 .nu{text-align:center;font-weight:600;font-size:19px!important;color:var(--ama)!important;padding-inline:4px!important}
 .hoja{max-height:56vh;overflow:auto;border:1px solid #ffe60059;border-radius:10px;background:#181818}
 #rep{border-collapse:separate;border-spacing:0;font-size:15px}
@@ -62,9 +62,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bot
 .row{display:flex;flex-wrap:wrap;gap:10px}.row .p{flex:1 1 220px}
 #fin{display:grid;gap:10px;background:#1f1f1f;border:1px solid #ffe60059;border-radius:10px;padding:12px}
 #xe{background:var(--ama);border-color:var(--ama);color:#111}#v2{padding-block:16px 28px}#v2 pre{margin:12px 0}
-#ver{background:var(--field);box-shadow:var(--hun);border-radius:8px;padding:7px 12px;font-weight:600}
-#ver.mal{color:var(--ama);outline:2px solid var(--ama);outline-offset:-2px}#ver.ok{background:var(--ama);color:#111;box-shadow:var(--luz)}#ver.mal small{color:var(--ink)}
-#ver small{font-weight:400;font-size:14px;margin-left:8px}
+#ver{width:46px;min-height:46px;padding:0;border:0;background:none;box-shadow:none;border-radius:8px;font:700 30px/1 Arial,sans-serif;opacity:1}#ver.ok{background:var(--ama);color:#111}#ver.mal{background:#111;color:var(--ama);outline:2px solid var(--ama);outline-offset:-2px;cursor:pointer}
 section{padding-block:28px 32px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
@@ -78,7 +76,7 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 @media(max-width:680px){nav{width:100%}nav a{flex:1;text-align:center;padding-inline:8px}#est{margin-bottom:0}main{padding-inline:10px}.quien{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quien>:first-child{grid-column:1/-1}
-.fila{grid-template-columns:repeat(3,minmax(0,1fr))}.fila .s,.fila .mo{grid-column:1/-1}#ok{grid-column:span 2}
+.fila{grid-template-columns:repeat(3,minmax(0,1fr)) 46px}.fila .s,.fila .mo{grid-column:1/-1}#ok,#lim{grid-column:span 2}
 #rep{font-size:14px}#rep th,#rep td{padding:4px 5px}#rep .ix,#rep .mt{display:none}#rep small{display:block}#rep td:last-child button{display:block;margin-left:auto}#rep tfoot th{font-size:15px}
 }
 </style></head><body>
@@ -96,10 +94,10 @@ pre{margin:6px 0 0;background:var(--field);box-shadow:var(--hun);color:var(--ink
   <div><label for="cajas">Cajas</label><input id="cajas" class="nu" inputmode="numeric" maxlength="5"></div>
   <div><label for="buenas">Buenas</label><input id="buenas" class="nu" inputmode="numeric" maxlength="6"></div>
   <div><label for="malas">Malas</label><input id="malas" class="nu" inputmode="numeric" maxlength="6"></div>
+  <button type="button" id="ver" disabled></button>
   <div class="mo"><label for="obs">Motivo <small>opcional</small></label><input id="obs" maxlength="300" placeholder="Por qué se rompió"></div>
   <button class="p" id="ok">Agregar</button><button type="button" id="lim">Limpiar</button>
  </div>
- <p id="ver" role="status"></p>
 </form>
 <div class="hoja" tabindex="0" role="region" aria-label="SKU del reporte"><table id="rep"><thead><tr><th class="ix num">N.º</th><th>Código</th><th>Descripción</th><th class="num">Cajas</th><th class="num">Buenas</th><th class="num">Malas</th><th class="mt">Motivo</th><th></th></tr></thead><tbody id="rb"></tbody>
 <tfoot><tr><th class="ix"></th><th>Total</th><th id="rn"></th><th class="num" id="rc"></th><th class="num" id="rbu"></th><th class="num" id="rm"></th><th class="mt"></th><th></th></tr></tfoot></table></div>
@@ -191,6 +189,7 @@ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 const uds=n=>n+(n===1?' unidad':' unidades'),cjs=n=>n+(n===1?' caja':' cajas');
 const mem={get(k){try{return localStorage.getItem('roturas.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('roturas.'+k,v);return true}catch{return false}}};
 const local=()=>{try{return JSON.parse(mem.get('datos'))||[]}catch{return[]}};
+let paso='';
 const PERSONAS=['Ever Guerrero','Jorge Ayenla','Kevin Saravia','Milton Chicaiza','Oscar Zarche']; // proyecto CNRQ. La página es pública: solo nombre y apellido
 const TURNOS=['Mañana']; // por ahora solo este; Tarde y Velada se agregan aquí
 const MAX=100,XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -217,9 +216,11 @@ function revisar(){
  if(!m)return{...r,c:'mal',t:'No hay unidades malas',s:'Una rotura necesita al menos 1 unidad mala.'};
  return{...r,ok:1,c:'ok',t:`Cuadra: ${r.b} buenas + ${r.m} malas = ${T}`,s:cuenta+'.'};
 }
+$('ver').onclick=()=>{const r=revisar();if(r.c==='mal')aviso(r.t+'. '+r.s)};
 function pintar(){
  const r=revisar();
- $('ver').className=r.c||'';$('ver').innerHTML=`${esc(r.t)}<small>${esc(r.s)}</small>`;
+ // Solo un visto o una X; al tocar la X se ve el motivo
+ const v=$('ver');v.className=r.c||'';v.textContent=r.c==='ok'?'✓':r.c==='mal'?'✗':'';v.disabled=r.c!=='mal';v.title=r.c?r.t:'';v.setAttribute('aria-label',r.t);
  $('ok').disabled=!r.ok||modo==='espera';document.querySelectorAll('#rb tr').forEach(t=>t.classList.toggle('ed',!!edit&&t.dataset.id===edit.id));$('ok').textContent=edit?'Guardar':'Agregar';$('lim').textContent=edit?'Cancelar':'Limpiar';
 }
 
@@ -312,20 +313,23 @@ function envio(){
  $('rb').innerHTML=n?mio.map((r,i)=>`<tr data-id="${esc(r.id)}"${edit?.id===r.id?' class="ed"':''}><td class="ix num">${i+1}</td><td><b>${esc(r.cod)}</b></td><td>${esc(r.des)}${r.obs?`<small>${esc(r.obs)}</small>`:''}</td><td class="num">${esc(r.cajas)}</td><td class="num">${esc(r.buenas)}</td><td class="num">${esc(r.malas)}</td><td class="mt">${esc(r.obs)}</td><td><button type="button" data-e="${esc(r.id)}">Editar</button><button type="button" data-x="${esc(r.id)}">Quitar</button></td></tr>`).join(''):'<tr><td colspan="8" class="va">Agrega el primer SKU. Cada uno se suma aquí.</td></tr>';
  $('rn').textContent=`${n} de ${MAX} SKU`;$('rc').textContent=C;$('rbu').textContent=B;$('rm').textContent=M;
  $('fin').hidden=!n;
- $('fint').textContent=$('xint').textContent=comparte()?'Elige WhatsApp y luego el contacto o el grupo. Van el archivo y el detalle. Si el detalle no aparece, pégalo en el chat: ya queda copiado.':bajar?'Se descarga el Excel y se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo y adjunta el archivo.':'Se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo.';
+ const c=comparte(),dos=c&&n&&paso===texto(mio);$('fxl').textContent=$('xe').textContent=dos?'Enviar el detalle':'Enviar a contacto o grupo';
+ $('fint').textContent=$('xint').textContent=dos?'Paso 2 de 2: elige el mismo contacto o grupo. El detalle ya va escrito.':c?'Paso 1 de 2: se envía el archivo. Luego vuelve aquí y este botón envía el detalle.':bajar?'Se descarga el Excel y se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo y adjunta el archivo.':'Se abre WhatsApp con el detalle escrito. Elige el contacto o el grupo.';
 }
 $('f').addEventListener('change',envio);
-if(PERSONAS.includes(mem.get('resp')))$('resp').value=mem.get('resp');$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
+paso=mem.get('paso')||'';if(PERSONAS.includes(mem.get('resp')))$('resp').value=mem.get('resp');$('resp').addEventListener('input',()=>{mem.set('resp',$('resp').value);envio()});
 $('xe').onclick=$('fxl').onclick=()=>enviar(mios());
-// Celular: archivo y detalle juntos en el menú de compartir. Algunos WhatsApp ignoran el texto que acompaña a un archivo, por eso también se copia.
+// WhatsApp ignora el texto que acompaña a un archivo. En el celular el mismo botón envía primero el archivo y luego el detalle.
+// "paso" guarda el detalle cuyo archivo ya salió: si el reporte cambia, se vuelve a empezar por el archivo.
 // Computadora: una página no puede adjuntar, así que descarga el Excel y abre WhatsApp con el detalle
+function marcar(t){paso=t;mem.set('paso',t);envio()}
+function abrirWsp(l){const a=document.createElement('a');a.href=enlace(l);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
 async function enviar(l){
- if(!comparte()){const a=document.createElement('a');a.href=enlace(l);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();if(bajar)excel(l);return}
- const t=texto(l);let f;
- if(ANDROID)f=new File([csv(l)],nombre(l)+'.csv',{type:CSV});else{const d=libro(l);if(!d)return;f=new File([d],nombre(l)+'.xlsx',{type:XL})}
- const copia=navigator.clipboard?.writeText(t).catch(()=>{});
- if(ANDROID)await Promise.race([copia,new Promise(k=>setTimeout(k,400))]);
- try{await navigator.share({files:[f],text:t,title:'Rotura Mercados'})}catch(e){if(e?.name!=='AbortError')excel(l)}
+ if(!comparte()){abrirWsp(l);if(bajar)excel(l);return}
+ const t=texto(l);if(paso===t){abrirWsp(l);marcar('');return}
+ let f;if(ANDROID)f=new File([csv(l)],nombre(l)+'.csv',{type:CSV});else{const d=libro(l);if(!d)return;f=new File([d],nombre(l)+'.xlsx',{type:XL})}
+ try{await navigator.share({files:[f],title:'Rotura Mercados'})}catch(e){if(e?.name==='AbortError')return;await excel(l)}
+ marcar(t);
 }
 const nombre=l=>`Rotura Mercados CD Pifo ${rango(l).replaceAll('/','-')}`;
 function libro(l){
